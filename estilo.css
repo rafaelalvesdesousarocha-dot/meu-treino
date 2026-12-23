@@ -85,3 +85,32 @@ nav svg {
   fill: none; stroke: currentColor; stroke-width: 2;
   stroke-linecap: round; stroke-linejoin: round;
 }
+
+/* ---------- Questionário e dados ---------- */
+body.respondendo nav, body.respondendo .tela, body.respondendo header { display: none; }
+body.respondendo main { padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: 24px; }
+label { display: block; margin-bottom: 12px; }
+input:not([type="checkbox"]), select, textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--texto);
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+}
+.caixa { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; }
+.caixa input { width: 22px; height: 22px; accent-color: var(--destaque); flex: none; }
+details { margin: 8px 0 16px; }
+summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--destaque); }
+h3 { font-size: .95rem; margin: 12px 0 4px; }
+button.sem-margem { margin-top: 0; }
+#botao-voltar[hidden] + button { grid-column: 1 / -1; }
+.aviso { border-left: 4px solid var(--destaque); padding-left: 12px; }
+.grande { font-size: 2rem; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 12px; }
+dt { color: var(--suave); }
+dd { margin: 0; text-align: right; overflow-wrap: anywhere; }

@@ -19,9 +19,9 @@
   <main>
     <section id="tela-inicio" class="tela">
       <div class="cartao">
-        <h2>Bem-vindo</h2>
+        <h2 id="saudacao">Bem-vindo</h2>
         <p>Aqui vão aparecer suas conquistas principais e os cartões dos treinos.</p>
-        <p class="suave">O questionário chega na etapa 2 e os treinos na etapa 3.</p>
+        <p class="suave">Os treinos chegam na etapa 3.</p>
       </div>
     </section>
 
@@ -34,6 +34,18 @@
     </section>
 
     <section id="tela-eu" class="tela" hidden>
+
+      <div class="cartao">
+        <h2>Seu IMC</h2>
+        <p><strong id="imc-valor" class="grande">–</strong> <span id="imc-classe"></span></p>
+        <p id="imc-nota" class="suave"></p>
+      </div>
+      <div class="cartao">
+        <h2>Meus dados</h2>
+        <dl id="resumo"></dl>
+        <p id="aviso-dor" class="aviso" hidden>Vamos evitar o que incomoda você. Dor que persiste precisa ser avaliada por um profissional de saúde.</p>
+        <button type="button" id="botao-refazer" class="principal">Alterar minhas respostas</button>
+      </div>
       <div class="cartao">
         <h2>Tema</h2>
         <div class="opcoes" role="group" aria-label="Tema">
@@ -49,8 +61,102 @@
       <div class="cartao">
         <h2>Funcionamento sem internet</h2>
         <p id="estado-offline">Verificando…</p>
+        <p class="suave">Versão: etapa 2</p>
       </div>
     </section>
+
+    <form id="questionario" novalidate hidden>
+      <p id="contador-passo" class="suave"></p>
+
+      <div class="passo cartao">
+        <h2>Sobre você</h2>
+        <label>Nome <input name="nome" required maxlength="40" autocomplete="off"></label>
+        <label>Idade (anos) <input name="idade" type="number" inputmode="numeric" min="10" max="99" step="1" required></label>
+        <label>Sexo
+          <select name="sexo" required>
+            <option value="">Escolha</option>
+            <option value="feminino">Feminino</option>
+            <option value="masculino">Masculino</option>
+          </select>
+        </label>
+        <label>Peso (kg) <input name="peso" inputmode="decimal" required placeholder="ex.: 70,5"></label>
+        <label>Altura (cm) <input name="altura" inputmode="decimal" required placeholder="ex.: 170"></label>
+      </div>
+
+      <div class="passo cartao" hidden>
+        <h2>Seu treino</h2>
+        <label>Objetivo
+          <select name="objetivo" required>
+            <option value="">Escolha</option>
+            <option value="massa">Ganhar massa muscular</option>
+            <option value="emagrecer">Emagrecer</option>
+            <option value="forca">Ganhar força</option>
+            <option value="saude">Saúde e condicionamento</option>
+          </select>
+        </label>
+        <label>Há quanto tempo treina
+          <select name="experiencia" required>
+            <option value="">Escolha</option>
+            <option value="iniciante">Menos de 6 meses</option>
+            <option value="intermediario">De 6 meses a 2 anos</option>
+            <option value="avancado">Mais de 2 anos</option>
+          </select>
+        </label>
+        <label>Dias por semana
+          <select name="dias" required>
+            <option value="">Escolha</option>
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+            <option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option>
+          </select>
+        </label>
+        <label>Tempo disponível por treino
+          <select name="minutos" required>
+            <option value="">Escolha</option>
+            <option value="30">30 minutos</option>
+            <option value="45">45 minutos</option>
+            <option value="60">1 hora</option>
+            <option value="75">1 hora e 15</option>
+            <option value="90">1 hora e 30 ou mais</option>
+          </select>
+        </label>
+        <label>Rotina
+          <select name="rotina" required>
+            <option value="">Escolha</option>
+            <option value="corrida">Corrida</option>
+            <option value="tranquila">Tranquila</option>
+          </select>
+        </label>
+        <label>Divisão do treino
+          <select name="divisao" required>
+            <option value="">Escolha</option>
+            <option value="AB">AB (2 treinos)</option>
+            <option value="ABC">ABC (3 treinos)</option>
+            <option value="ABCD">ABCD (4 treinos)</option>
+            <option value="ABCDE">ABCDE (5 treinos)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="passo cartao" hidden>
+        <h2>Desconfortos</h2>
+        <p class="suave">Marque só o que incomoda. Se nada incomoda, toque em Salvar.</p>
+        <div id="lista-articulacoes"></div>
+        <details>
+          <summary>Algum exercício específico incomoda?</summary>
+          <div id="lista-exercicios"></div>
+        </details>
+        <label>Quer explicar? (opcional)
+          <textarea name="detalhes" rows="3" maxlength="300" placeholder="ex.: dor no punho na rosca Scott"></textarea>
+        </label>
+        <p class="aviso">Dor que persiste precisa ser avaliada por um profissional de saúde.</p>
+      </div>
+
+      <p id="erro-salvar" class="aviso" role="alert" hidden>Não foi possível salvar. Verifique se não está em aba anônima e tente de novo.</p>
+      <div class="opcoes">
+        <button type="button" id="botao-voltar">Voltar</button>
+        <button type="submit" id="botao-avancar" class="principal sem-margem">Continuar</button>
+      </div>
+    </form>
   </main>
 
   <nav aria-label="Menu principal">
@@ -69,5 +175,9 @@
   </nav>
 
   <script src="app.js"></script>
+  <script src="db.js"></script>
+  <script src="imc-oms.js"></script>
+  <script src="imc.js"></script>
+  <script src="questionario.js"></script>
 </body>
 </html>
