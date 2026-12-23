@@ -26,3 +26,5 @@ async function operar(modo, acao) {
 
 const lerPerfil = () => operar('readonly', (loja) => loja.get('eu'));
 const salvarPerfil = (perfil) => operar('readwrite', (loja) => loja.put(perfil, 'eu'));
+const lerPlano = () => operar('readonly', (loja) => loja.get('plano'));
+const salvarPlano = (plano) => operar('readwrite', (loja) => loja.put(plano, 'plano'));

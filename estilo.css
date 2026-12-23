@@ -114,3 +114,15 @@ button.sem-margem { margin-top: 0; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 12px; }
 dt { color: var(--suave); }
 dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+
+/* ---------- Cartões de treino ---------- */
+#avisos-treino { margin-bottom: 12px; }
+.treino { margin: 0 0 12px; }
+.treino summary { display: flex; flex-direction: column; padding: 0; color: var(--texto); list-style: none; }
+.treino summary::-webkit-details-marker { display: none; }
+.treino summary strong::after { content: " ▾"; color: var(--destaque); }
+.treino[open] summary strong::after { content: " ▴"; }
+.treino ol { margin: 12px 0 0; padding-left: 22px; }
+.treino li { padding: 8px 0; border-top: 1px solid var(--borda); }
+.treino li small { display: block; font-size: .85rem; }
+.treino .aviso { margin-top: 12px; }

@@ -30,7 +30,7 @@ function montarDesconfortos() {
 
 async function montarExercicios() {
   const destino = document.getElementById('lista-exercicios');
-  const { exercicios } = await (await fetch('dados/exercicios.json')).json();
+  const exercicios = await carregarBiblioteca();
   for (const [grupo, titulo] of Object.entries(GRUPOS)) {
     const doGrupo = exercicios.filter((e) => e.g === grupo);
     if (!doGrupo.length) continue;
@@ -128,6 +128,7 @@ formulario.addEventListener('submit', async (evento) => {
   navigator.storage?.persist?.();
   perfilAtual = perfil;
   mostrarPerfil(perfil);
+  await atualizarTreinos(perfil, true);
   fecharQuestionario();
 });
 // Limpa os avisos de erro assim que a pessoa corrige o campo.
@@ -184,7 +185,11 @@ async function iniciar() {
     document.getElementById('saudacao').textContent = 'Não consegui ler seus dados. Feche e abra o app.';
     return;
   }
-  if (perfilAtual) mostrarPerfil(perfilAtual);
-  else abrirQuestionario();
+  if (perfilAtual) {
+    mostrarPerfil(perfilAtual);
+    await atualizarTreinos(perfilAtual, false);
+  } else {
+    abrirQuestionario();
+  }
 }
 iniciar();
