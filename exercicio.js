@@ -1,0 +1,190 @@
+// ---------- Tela do exercício (abre por baixo, sobre o Início) ----------
+const janela = document.getElementById('exercicio');
+let contexto = null; // { plano, perfil, exercicios } do que está na tela Início
+let aberto = null;   // { treino, posicao } do exercício aberto
+let relogio = null;
+
+const porIdAtual = (id) => contexto.exercicios.find((e) => e.id === id);
+
+// Data de hoje no horário do aparelho, no formato 2026-12-31.
+function hoje() {
+  const d = new Date();
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+}
+
+async function abrirExercicio(treino, posicao) {
+  aberto = { treino, posicao };
+  await desenharExercicio();
+  if (!janela.open) janela.showModal();
+  janela.scrollTop = 0;
+}
+
+async function desenharExercicio() {
+  pararDescanso();
+  const item = contexto.plano.treinos[aberto.treino].itens[aberto.posicao];
+  const exercicio = porIdAtual(item.id);
+
+  const topo = criar('div', '', 'topo');
+  const fechar = criar('button', 'Fechar');
+  fechar.type = 'button';
+  fechar.addEventListener('click', () => janela.close());
+  topo.append(criar('h2', exercicio.nome), fechar);
+
+  const imagem = criar('div', 'Imagem em breve', 'sem-imagem');
+  const video = criar('a', 'Ver vídeo no YouTube', 'botao');
+  video.href = 'https://www.youtube.com/results?search_query='
+    + encodeURIComponent(`como fazer ${exercicio.nome} execução`);
+  video.target = '_blank';
+  video.rel = 'noopener';
+
+  const meta = criar('p', item.minutos
+    ? `Meta: ${item.minutos} minutos`
+    : `Meta: ${item.series} séries de ${item.reps} · descanso ${item.descanso} s`, 'suave');
+
+  const partes = [topo, imagem, video, meta];
+  if (exercicio.nota) partes.push(criar('p', exercicio.nota, 'suave'));
+  try {
+    partes.push(...await montarRegistro(item));
+  } catch (e) {
+    console.error(e);
+    partes.push(criar('p', 'Não consegui abrir seus registros. Feche e abra o app.', 'aviso'));
+  }
+  if (!item.minutos) partes.push(montarDescanso(item.descanso));
+  partes.push(...montarSubstituir());
+  janela.replaceChildren(...partes);
+}
+
+// ---------- Registro de carga e repetições ----------
+function campo(rotulo, valor, anterior, inteiro) {
+  const caixa = criar('label', rotulo);
+  const entrada = document.createElement('input');
+  entrada.inputMode = inteiro ? 'numeric' : 'decimal';
+  entrada.autocomplete = 'off';
+  entrada.maxLength = 6;
+  entrada.value = valor ?? '';
+  entrada.placeholder = anterior ?? '';
+  caixa.append(entrada);
+  return { caixa, entrada };
+}
+
+async function montarRegistro(item) {
+  const dia = hoje();
+  const registro = await lerRegistro(item.id, dia);
+  const anterior = await ultimoRegistro(item.id, dia);
+  const salvo = criar('p', '', 'suave');
+  salvo.setAttribute('role', 'status');
+  const gravar = async (dados) => {
+    try {
+      await salvarRegistro(item.id, dia, dados);
+      salvo.textContent = 'Salvo.';
+    } catch (e) {
+      salvo.textContent = 'Não foi possível salvar.';
+    }
+  };
+
+  if (item.minutos) {
+    const tempo = campo('Minutos feitos hoje', registro?.minutos, anterior?.dados.minutos, true);
+    tempo.entrada.addEventListener('input', () => gravar({ minutos: tempo.entrada.value.trim() }));
+    return [tempo.caixa, salvo];
+  }
+
+  const segundos = item.id === 'prancha';
+  const linhas = [0, 1, 2].map((i) => {
+    const linha = criar('div', '', 'serie');
+    const extra = i + 1 > item.series ? ' (opcional)' : '';
+    const carga = campo('Carga (kg)', registro?.series[i]?.carga, anterior?.dados.series[i]?.carga, false);
+    const reps = campo(segundos ? 'Segundos' : 'Repetições', registro?.series[i]?.reps, anterior?.dados.series[i]?.reps, true);
+    linha.append(criar('strong', `Série ${i + 1}${extra}`), carga.caixa, reps.caixa);
+    return { linha, carga: carga.entrada, reps: reps.entrada };
+  });
+  for (const l of linhas) {
+    l.linha.addEventListener('input', () => gravar({
+      series: linhas.map((s) => ({ carga: s.carga.value.trim(), reps: s.reps.value.trim() }))
+    }));
+  }
+  const partes = linhas.map((l) => l.linha);
+  if (anterior) {
+    const [a, m, d] = anterior.dia.split('-');
+    partes.unshift(criar('p', `Os números apagados são da última vez (${d}/${m}/${a}).`, 'suave'));
+  }
+  return [...partes, salvo];
+}
+
+// ---------- Cronômetro de descanso (opcional) ----------
+function pararDescanso() {
+  clearInterval(relogio);
+  relogio = null;
+}
+
+function montarDescanso(segundos) {
+  const botao = criar('button', `Iniciar descanso (${segundos} s)`);
+  botao.type = 'button';
+  botao.addEventListener('click', () => {
+    if (relogio) {
+      pararDescanso();
+      botao.textContent = `Iniciar descanso (${segundos} s)`;
+      return;
+    }
+    // Conta pela hora do fim: continua certo mesmo com a tela apagada.
+    const fim = Date.now() + segundos * 1000;
+    const contar = () => {
+      const falta = Math.ceil((fim - Date.now()) / 1000);
+      if (falta > 0) { botao.textContent = `Descansando: ${falta} s (tocar para parar)`; return; }
+      pararDescanso();
+      botao.textContent = 'Descanso acabou! Iniciar de novo';
+      navigator.vibrate?.([300, 150, 300]);
+    };
+    relogio = setInterval(contar, 250);
+    contar();
+  });
+  return botao;
+}
+
+// ---------- Substituir ----------
+function montarSubstituir() {
+  const botao = criar('button', 'Substituir exercício', 'principal');
+  botao.type = 'button';
+  const opcoes = criar('div', '', 'substitutos');
+  opcoes.hidden = true;
+
+  const treino = contexto.plano.treinos[aberto.treino];
+  const item = treino.itens[aberto.posicao];
+  const lista = substitutos(contexto.perfil, contexto.exercicios, item.id, treino.itens.map((i) => i.id));
+
+  if (!lista.length) {
+    opcoes.append(criar('p', 'Não há outra opção que respeite o que você marcou.', 'aviso'));
+  }
+  for (const exercicio of lista) {
+    const escolha = criar('button', exercicio.nome);
+    escolha.type = 'button';
+    escolha.addEventListener('click', () => trocar(exercicio.id));
+    opcoes.append(escolha);
+  }
+  botao.addEventListener('click', () => {
+    opcoes.hidden = !opcoes.hidden;
+    if (!opcoes.hidden) opcoes.scrollIntoView({ block: 'nearest' });
+  });
+  return [botao, opcoes];
+}
+
+async function trocar(novoId) {
+  const item = contexto.plano.treinos[aberto.treino].itens[aberto.posicao];
+  const antigo = item.id;
+  item.id = novoId;
+  try {
+    await salvarPlano(contexto.plano);
+  } catch (e) {
+    item.id = antigo;
+    alert('Não foi possível salvar a troca.');
+    return;
+  }
+  mostrarPlano(contexto.plano, contexto.perfil, contexto.exercicios);
+  await desenharExercicio();
+  janela.scrollTop = 0;
+}
+
+janela.addEventListener('close', pararDescanso);
+// Toque fora da janela fecha.
+janela.addEventListener('click', (evento) => {
+  if (evento.target === janela && evento.clientY < janela.getBoundingClientRect().top) janela.close();
+});

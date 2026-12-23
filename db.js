@@ -28,3 +28,20 @@ const lerPerfil = () => operar('readonly', (loja) => loja.get('eu'));
 const salvarPerfil = (perfil) => operar('readwrite', (loja) => loja.put(perfil, 'eu'));
 const lerPlano = () => operar('readonly', (loja) => loja.get('plano'));
 const salvarPlano = (plano) => operar('readwrite', (loja) => loja.put(plano, 'plano'));
+
+// Um registro por exercício por dia. Serve para os recordes e gráficos.
+const chaveRegistro = (id, dia) => `registro:${id}:${dia}`;
+const lerRegistro = (id, dia) => operar('readonly', (loja) => loja.get(chaveRegistro(id, dia)));
+const salvarRegistro = (id, dia, dados) => operar('readwrite', (loja) => loja.put(dados, chaveRegistro(id, dia)));
+
+// Último dia anterior a "dia" em que algo foi anotado neste exercício.
+async function ultimoRegistro(id, dia) {
+  const faixa = IDBKeyRange.bound(chaveRegistro(id, ''), chaveRegistro(id, dia), false, true);
+  const chaves = await operar('readonly', (loja) => loja.getAllKeys(faixa));
+  for (const chave of chaves.reverse()) {
+    const dados = await operar('readonly', (loja) => loja.get(chave));
+    const preenchido = dados.minutos || dados.series?.some((s) => s.carga || s.reps);
+    if (preenchido) return { dia: chave.split(':')[2], dados };
+  }
+  return null;
+}

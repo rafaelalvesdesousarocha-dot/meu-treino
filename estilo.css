@@ -126,3 +126,27 @@ dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 .treino li { padding: 8px 0; border-top: 1px solid var(--borda); }
 .treino li small { display: block; font-size: .85rem; }
 .treino .aviso { margin-top: 12px; }
+
+/* ---------- Tela do exercício ---------- */
+.treino li button.item {
+  display: block; width: 100%; padding: 4px 0; border: 0; border-radius: 0; text-align: left;
+}
+.treino li button.item span::after { content: " ›"; color: var(--destaque); font-weight: 700; }
+dialog#exercicio {
+  width: 100%; max-width: 480px; max-height: 92dvh; margin: auto auto 0;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  color: var(--texto); background: var(--cartao);
+  border: 1px solid var(--borda); border-radius: 20px 20px 0 0; overflow-y: auto;
+}
+dialog#exercicio::backdrop { background: rgb(0 0 0 / .55); }
+dialog#exercicio > button, .botao { display: flex; width: 100%; margin: 0 0 12px; justify-content: center; align-items: center; }
+.botao { min-height: 48px; border: 1px solid var(--borda); border-radius: 12px; color: var(--destaque); text-decoration: none; font-weight: 600; }
+.topo { display: flex; align-items: start; gap: 12px; margin-bottom: 12px; }
+.topo h2 { flex: 1; }
+.sem-imagem {
+  display: grid; place-items: center; height: 140px; margin-bottom: 12px;
+  border: 2px dashed var(--borda); border-radius: 12px; color: var(--suave);
+}
+.serie { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+.serie strong { grid-column: 1 / -1; }
+.substitutos { display: grid; gap: 8px; }

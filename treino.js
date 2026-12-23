@@ -78,24 +78,43 @@ function permitido(perfil, exercicio) {
     && !exercicio.estresse.some((a) => perfil.desconfortos.includes(a));
 }
 
+// Exercícios de um grupo que esta pessoa pode fazer, em ordem de preferência.
+function candidatosDoGrupo(perfil, porId, grupo) {
+  const cuidado = perfil.experiencia === 'iniciante' || perfil.idade < 18;
+  const lista = PREFERENCIA[grupo].split(' ').map((item) => {
+    const [id, movimento] = item.split(':');
+    return { e: porId.get(id), movimento };
+  }).filter(({ e }) => e && e.status !== 'a_confirmar' && permitido(perfil, e)
+    && !(cuidado && TECNICOS.includes(e.id)));
+  if (cuidado) return lista;
+  return [...lista.filter((c) => PRIMEIRO_PARA_EXPERIENTES.includes(c.e.id)),
+    ...lista.filter((c) => !PRIMEIRO_PARA_EXPERIENTES.includes(c.e.id))];
+}
+
+// Até 3 trocas: mesmo grupo muscular, com o mesmo movimento em primeiro lugar.
+function substitutos(perfil, exercicios, id, jaNoTreino) {
+  const porId = new Map(exercicios.map((e) => [e.id, e]));
+  const atual = porId.get(id);
+  if (!atual) return [];
+  const movimentoDe = Object.fromEntries(PREFERENCIA[atual.g].split(' ').map((i) => i.split(':')));
+  let lista = candidatosDoGrupo(perfil, porId, atual.g)
+    .filter((c) => c.e.id !== id && !jaNoTreino.includes(c.e.id));
+  if (atual.g === 'cardio') {
+    const ordem = ['esteira', 'remo', 'bicicleta', 'eliptico', 'escada', 'esteira-curva', 'bicicleta-ventoinha'];
+    lista.sort((a, b) => ordem.indexOf(a.e.id) - ordem.indexOf(b.e.id));
+  } else {
+    lista.sort((a, b) => (b.movimento === movimentoDe[id]) - (a.movimento === movimentoDe[id]));
+  }
+  return lista.slice(0, 3).map((c) => c.e);
+}
+
 function gerarPlano(perfil, exercicios) {
   const porId = new Map(exercicios.map((e) => [e.id, e]));
   const cuidado = perfil.experiencia === 'iniciante' || perfil.idade < 18;
   const jaUsados = new Map(); // quantas vezes cada exercício apareceu na semana
   const { vagas, series, cardio } = volume(perfil);
 
-  const candidatos = (grupo) => {
-    let lista = PREFERENCIA[grupo].split(' ').map((item) => {
-      const [id, movimento] = item.split(':');
-      return { e: porId.get(id), movimento };
-    }).filter(({ e }) => e && e.status !== 'a_confirmar' && permitido(perfil, e)
-      && !(cuidado && TECNICOS.includes(e.id)));
-    if (!cuidado) {
-      lista = [...lista.filter((c) => PRIMEIRO_PARA_EXPERIENTES.includes(c.e.id)),
-        ...lista.filter((c) => !PRIMEIRO_PARA_EXPERIENTES.includes(c.e.id))];
-    }
-    return lista;
-  };
+  const candidatos = (grupo) => candidatosDoGrupo(perfil, porId, grupo);
 
   const treinos = DIVISOES[perfil.divisao].map(([titulo, texto], indice) => {
     const grupos = texto.split(' ').slice(0, vagas);
@@ -156,20 +175,27 @@ function mostrarPlano(plano, perfil, exercicios) {
   }
   document.getElementById('avisos-treino').replaceChildren(...avisos.map((t) => criar('p', t, 'suave')));
 
-  document.getElementById('lista-treinos').replaceChildren(...plano.treinos.map((treino) => {
+  contexto = { plano, perfil, exercicios };
+  const abertos = [...document.querySelectorAll('.treino')].map((c) => c.open);
+  document.getElementById('lista-treinos').replaceChildren(...plano.treinos.map((treino, indice) => {
     const cartao = criar('details', '', 'cartao treino');
+    cartao.open = abertos[indice] ?? false;
     const cabecalho = criar('summary');
     cabecalho.append(
       criar('strong', `Treino ${treino.letra}: ${treino.titulo}`),
       criar('span', `${treino.itens.length} exercícios`, 'suave'));
     const lista = criar('ol');
-    lista.append(...treino.itens.map((item) => {
+    lista.append(...treino.itens.map((item, posicao) => {
       const linha = criar('li');
-      linha.append(
+      const botao = criar('button', '', 'item');
+      botao.type = 'button';
+      botao.addEventListener('click', () => abrirExercicio(indice, posicao));
+      botao.append(
         criar('span', porId.get(item.id)?.nome ?? item.id),
         criar('small', item.minutos
           ? `${item.minutos} minutos`
           : `${item.series} séries de ${item.reps} · descanso ${item.descanso} s`, 'suave'));
+      linha.append(botao);
       return linha;
     }));
     cartao.append(cabecalho, lista);
