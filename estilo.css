@@ -176,3 +176,30 @@ td { padding: 6px 0; border-top: 1px solid var(--borda); vertical-align: top; }
 td + td { text-align: right; padding-left: 8px; white-space: nowrap; }
 .substitutos button[aria-pressed="true"] { font-weight: 600; }
 .substitutos p { margin: 0; }
+
+/* ---------- Tela Eu: perfil, galeria e editor ---------- */
+.perfil { text-align: center; }
+.perfil img, .sem-foto { width: 112px; height: 112px; margin: 0 auto 8px; border-radius: 50%; }
+.perfil img { display: block; object-fit: cover; border: 2px solid var(--destaque); }
+.sem-foto { display: grid; place-items: center; font-size: 3rem; background: var(--fundo); }
+dialog.folha {
+  width: 100%; max-width: 480px; max-height: 92dvh; margin: auto auto 0;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  color: var(--texto); background: var(--cartao);
+  border: 1px solid var(--borda); border-radius: 20px 20px 0 0; overflow-y: auto;
+}
+dialog.folha::backdrop { background: rgb(0 0 0 / .55); }
+dialog.folha > select { margin: 0 0 12px; }
+.guia-foto ul { margin: 0 0 8px; padding-left: 20px; }
+.fotos, .comparacao { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+.fotos figure { margin: 0; text-align: center; }
+.fotos img, .comparacao img { display: block; width: 100%; border-radius: 12px; }
+.fotos img { aspect-ratio: 3 / 4; object-fit: cover; }
+.comparacao img { margin-top: 8px; }
+.editor-itens { padding-left: 22px; }
+.editor-itens li { padding: 10px 0; border-top: 1px solid var(--borda); }
+.editor-itens label { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.editor-itens label :is(input, select) { width: 90px; margin: 0; }
+.botoes-item { display: flex; gap: 8px; }
+button:disabled { opacity: .35; cursor: default; }
+.lembrete { border-color: var(--destaque); }

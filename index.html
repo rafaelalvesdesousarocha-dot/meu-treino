@@ -22,6 +22,7 @@
         <h2 id="saudacao">Bem-vindo</h2>
         <div id="resumo-inicio"></div>
       </div>
+      <div id="lembrete-foto"></div>
       <h2>Seus treinos</h2>
       <div id="avisos-treino"></div>
       <div id="lista-treinos"></div>
@@ -30,6 +31,20 @@
     <section id="tela-progressao" class="tela" hidden></section>
 
     <section id="tela-eu" class="tela" hidden>
+      <div class="cartao perfil">
+        <img id="foto-perfil" alt="Sua foto de perfil" hidden>
+        <div id="sem-foto" class="sem-foto" aria-hidden="true">🙂</div>
+        <h2 id="nome-perfil"></h2>
+        <div class="opcoes">
+          <button type="button" id="botao-foto-camera">Tirar foto</button>
+          <button type="button" id="botao-foto-galeria">Da galeria</button>
+        </div>
+      </div>
+      <div class="cartao">
+        <h2>Fotos de progresso</h2>
+        <p>Guia de pose, galeria e comparação antes e depois.</p>
+        <button type="button" id="botao-galeria" class="principal">Abrir galeria</button>
+      </div>
 
       <div class="cartao">
         <h2>Seu IMC</h2>
@@ -40,7 +55,13 @@
         <h2>Meus dados</h2>
         <dl id="resumo"></dl>
         <p id="aviso-dor" class="aviso" hidden>Vamos evitar o que incomoda você. Dor que persiste precisa ser avaliada por um profissional de saúde.</p>
-        <button type="button" id="botao-refazer" class="principal">Alterar minhas respostas</button>
+        <button type="button" id="botao-refazer" class="principal">Editar meus dados</button>
+      </div>
+      <div class="cartao">
+        <h2>Meu treino</h2>
+        <button type="button" id="botao-editar-treino" class="largo">Editar treino</button>
+        <button type="button" id="botao-refazer-ficha" class="largo">Refazer ficha</button>
+        <p class="suave">Refazer a ficha monta os treinos de novo e desfaz suas trocas.</p>
       </div>
       <div class="cartao">
         <h2>Backup</h2>
@@ -67,7 +88,7 @@
       <div class="cartao">
         <h2>Funcionamento sem internet</h2>
         <p id="estado-offline">Verificando…</p>
-        <p class="suave">Versão: etapa 6</p>
+        <p class="suave">Versão: etapa 7</p>
       </div>
     </section>
 
@@ -172,6 +193,9 @@
 
   <dialog id="exercicio" aria-label="Exercício"></dialog>
 
+  <dialog id="galeria" class="folha" aria-label="Galeria de progresso"></dialog>
+  <dialog id="editor" class="folha" aria-label="Editar treino"></dialog>
+
   <nav aria-label="Menu principal">
     <a href="#inicio" data-tela="inicio">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>
@@ -194,6 +218,7 @@
   <script src="treino.js"></script>
   <script src="exercicio.js"></script>
   <script src="progresso.js"></script>
+  <script src="eu.js"></script>
   <script src="questionario.js"></script>
   <script src="backup.js"></script>
 </body>

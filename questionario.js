@@ -119,6 +119,12 @@ formulario.addEventListener('submit', async (evento) => {
   const erro = document.getElementById('erro-salvar');
   erro.hidden = true;
   const perfil = lerFormulario();
+  // Os treinos só são montados de novo se mudar algo que afeta o treino.
+  const afeta = (p) => JSON.stringify([p.objetivo, p.experiencia, p.minutos, p.rotina, p.divisao,
+    [...p.desconfortos].sort(), [...p.evitar].sort(), p.idade < 18]);
+  const refazer = !perfilAtual || afeta(perfil) !== afeta(perfilAtual);
+  if (perfilAtual && refazer
+    && !confirm('Essa mudança monta seus treinos de novo e desfaz trocas e edições. Continuar?')) return;
   try {
     await salvarPerfil(perfil);
   } catch (e) {
@@ -129,7 +135,7 @@ formulario.addEventListener('submit', async (evento) => {
   navigator.storage?.persist?.();
   perfilAtual = perfil;
   mostrarPerfil(perfil);
-  await atualizarTreinos(perfil, true);
+  await atualizarTreinos(perfil, refazer);
   fecharQuestionario();
 });
 // Limpa os avisos de erro assim que a pessoa corrige o campo.
@@ -142,6 +148,7 @@ document.getElementById('botao-refazer').addEventListener('click', abrirQuestion
 
 // ---------- Mostrar o que foi respondido ----------
 function mostrarPerfil(perfil) {
+  atualizarEu();
   const imc = calcularImc(perfil);
   document.getElementById('saudacao').textContent = `Olá, ${perfil.nome}!`;
   document.getElementById('imc-valor').textContent = imc.valor.toFixed(1).replace('.', ',');

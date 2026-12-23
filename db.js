@@ -28,6 +28,10 @@ const lerPerfil = () => operar('readonly', (loja) => loja.get('eu'));
 const salvarPerfil = (perfil) => operar('readwrite', (loja) => loja.put(perfil, 'eu'));
 const lerPlano = () => operar('readonly', (loja) => loja.get('plano'));
 const salvarPlano = (plano) => operar('readwrite', (loja) => loja.put(plano, 'plano'));
+const lerItem = (chave) => operar('readonly', (loja) => loja.get(chave));
+const salvarItem = (chave, valor) => operar('readwrite', (loja) => loja.put(valor, chave));
+const apagarItem = (chave) => operar('readwrite', (loja) => loja.delete(chave));
+const lerFotos = async () => (await lerTudo()).filter(([chave]) => chave.startsWith('foto:'));
 
 // Um registro por exercício por dia. Serve para os recordes e gráficos.
 const chaveRegistro = (id, dia) => `registro:${id}:${dia}`;
