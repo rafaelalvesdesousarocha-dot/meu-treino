@@ -45,3 +45,19 @@ async function ultimoRegistro(id, dia) {
   }
   return null;
 }
+
+// Para o backup: lê tudo como pares [chave, valor].
+async function lerTudo() {
+  let chaves;
+  const valores = await operar('readonly', (loja) => {
+    chaves = loja.getAllKeys();
+    return loja.getAll();
+  });
+  return chaves.result.map((chave, i) => [chave, valores[i]]);
+}
+// Apaga e grava na mesma transação: se algo falhar, nada muda.
+const substituirTudo = (pares) => operar('readwrite', (loja) => {
+  const pedido = loja.clear();
+  for (const [chave, valor] of pares) loja.put(valor, chave);
+  return pedido;
+});

@@ -149,17 +149,37 @@ function montarSubstituir() {
 
   const treino = contexto.plano.treinos[aberto.treino];
   const item = treino.itens[aberto.posicao];
-  const lista = substitutos(contexto.perfil, contexto.exercicios, item.id, treino.itens.map((i) => i.id));
+  const { iguais, proximos } = substitutos(contexto.perfil, contexto.exercicios, item.id, treino.itens.map((i) => i.id));
+  const todas = [
+    ...iguais.map((e) => ({ e, titulo: 'Mesmo movimento' })),
+    ...proximos.map((e) => ({ e, titulo: 'Mesmo músculo, movimento diferente' }))
+  ];
 
-  if (!lista.length) {
-    opcoes.append(criar('p', 'Não há outra opção que respeite o que você marcou.', 'aviso'));
-  }
-  for (const exercicio of lista) {
-    const escolha = criar('button', exercicio.nome);
-    escolha.type = 'button';
-    escolha.addEventListener('click', () => trocar(exercicio.id));
-    opcoes.append(escolha);
-  }
+  // Mostra 3 e deixa o resto para o botão "Ver todas".
+  const desenhar = (quantas) => {
+    const partes = [];
+    let anterior = '';
+    for (const { e, titulo } of todas.slice(0, quantas)) {
+      if (titulo !== anterior) partes.push(criar('h3', titulo));
+      anterior = titulo;
+      const escolha = criar('button', e.nome);
+      escolha.type = 'button';
+      escolha.addEventListener('click', () => trocar(e.id));
+      partes.push(escolha);
+    }
+    if (quantas < todas.length) {
+      const mais = criar('button', `Ver todas as opções (${todas.length})`, 'ver-todas');
+      mais.type = 'button';
+      mais.addEventListener('click', () => desenhar(todas.length));
+      partes.push(mais);
+    }
+    if (!todas.length) {
+      partes.push(criar('p', 'Não há outra opção que respeite o que você marcou.', 'aviso'));
+    }
+    opcoes.replaceChildren(...partes);
+  };
+  desenhar(3);
+
   botao.addEventListener('click', () => {
     opcoes.hidden = !opcoes.hidden;
     if (!opcoes.hidden) opcoes.scrollIntoView({ block: 'nearest' });

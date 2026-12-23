@@ -49,6 +49,16 @@
         <button type="button" id="botao-refazer" class="principal">Alterar minhas respostas</button>
       </div>
       <div class="cartao">
+        <h2>Backup</h2>
+        <p>Salva suas respostas, treinos e cargas em um arquivo. Faça de vez em quando.</p>
+        <p id="ultimo-backup" class="suave"></p>
+        <button type="button" id="botao-exportar" class="principal">Exportar backup</button>
+        <button type="button" class="largo" data-importar>Importar backup</button>
+        <p id="estado-backup" class="suave" role="status"></p>
+        <p class="suave">O arquivo contém seus dados pessoais e não tem senha.</p>
+        <input type="file" id="arquivo-backup" accept=".json,application/json" hidden>
+      </div>
+      <div class="cartao">
         <h2>Tema</h2>
         <div class="opcoes" role="group" aria-label="Tema">
           <button type="button" data-tema="claro">Claro</button>
@@ -63,12 +73,17 @@
       <div class="cartao">
         <h2>Funcionamento sem internet</h2>
         <p id="estado-offline">Verificando…</p>
-        <p class="suave">Versão: etapa 4</p>
+        <p class="suave">Versão: etapa 5</p>
       </div>
     </section>
 
     <form id="questionario" novalidate hidden>
       <p id="contador-passo" class="suave"></p>
+
+      <div id="restaurar-inicial" class="cartao" hidden>
+        <p>Já usa o app e tem um arquivo de backup?</p>
+        <button type="button" class="largo" data-importar>Importar backup</button>
+      </div>
 
       <div class="passo cartao">
         <h2>Sobre você</h2>
@@ -185,5 +200,6 @@
   <script src="treino.js"></script>
   <script src="exercicio.js"></script>
   <script src="questionario.js"></script>
+  <script src="backup.js"></script>
 </body>
 </html>

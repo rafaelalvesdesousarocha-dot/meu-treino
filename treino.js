@@ -91,21 +91,27 @@ function candidatosDoGrupo(perfil, porId, grupo) {
     ...lista.filter((c) => !PRIMEIRO_PARA_EXPERIENTES.includes(c.e.id))];
 }
 
-// Até 3 trocas: mesmo grupo muscular, com o mesmo movimento em primeiro lugar.
+// Padrões de movimento próximos; vem da biblioteca (dados/exercicios.json).
+let parecidos = {};
+
+// Todas as trocas possíveis para um exercício, separadas em dois níveis:
+// "iguais" fazem o mesmo movimento; "proximos" trabalham o músculo de outro jeito.
 function substitutos(perfil, exercicios, id, jaNoTreino) {
-  const porId = new Map(exercicios.map((e) => [e.id, e]));
-  const atual = porId.get(id);
-  if (!atual) return [];
-  const movimentoDe = Object.fromEntries(PREFERENCIA[atual.g].split(' ').map((i) => i.split(':')));
-  let lista = candidatosDoGrupo(perfil, porId, atual.g)
-    .filter((c) => c.e.id !== id && !jaNoTreino.includes(c.e.id));
-  if (atual.g === 'cardio') {
-    const ordem = ['esteira', 'remo', 'bicicleta', 'eliptico', 'escada', 'esteira-curva', 'bicicleta-ventoinha'];
-    lista.sort((a, b) => ordem.indexOf(a.e.id) - ordem.indexOf(b.e.id));
-  } else {
-    lista.sort((a, b) => (b.movimento === movimentoDe[id]) - (a.movimento === movimentoDe[id]));
-  }
-  return lista.slice(0, 3).map((c) => c.e);
+  const atual = exercicios.find((e) => e.id === id);
+  if (!atual) return { iguais: [], proximos: [] };
+  const cuidado = perfil.experiencia === 'iniciante' || perfil.idade < 18;
+  const ordemCardio = ['esteira', 'remo', 'bicicleta', 'eliptico', 'escada', 'esteira-curva', 'bicicleta-ventoinha'];
+  const posicao = (e) => atual.g === 'cardio'
+    ? ordemCardio.indexOf(e.id)
+    : PREFERENCIA[e.g].split(' ').findIndex((i) => i.split(':')[0] === e.id);
+  const possiveis = exercicios.filter((e) => e.id !== id && !jaNoTreino.includes(e.id)
+    && e.status !== 'a_confirmar' && permitido(perfil, e) && !(cuidado && TECNICOS.includes(e.id)));
+  const doPadrao = (padrao) => possiveis.filter((e) => e.padrao === padrao)
+    .sort((a, b) => posicao(a) - posicao(b));
+  return {
+    iguais: doPadrao(atual.padrao),
+    proximos: (parecidos[atual.padrao] ?? []).flatMap(doPadrao)
+  };
 }
 
 function gerarPlano(perfil, exercicios) {
@@ -210,7 +216,7 @@ let bibliotecaPronta = null;
 function carregarBiblioteca() {
   bibliotecaPronta ??= fetch('dados/exercicios.json')
     .then((r) => r.json())
-    .then((dados) => dados.exercicios)
+    .then((dados) => { parecidos = dados.parecidos; return dados.exercicios; })
     .catch((erro) => { bibliotecaPronta = null; throw erro; });
   return bibliotecaPronta;
 }

@@ -44,6 +44,7 @@ function mostrarPasso(numero) {
   passoAtual = numero;
   passos.forEach((p, i) => { p.hidden = i !== numero; });
   document.getElementById('contador-passo').textContent = `Passo ${numero + 1} de ${passos.length}`;
+  document.getElementById('restaurar-inicial').hidden = numero !== 0 || Boolean(perfilAtual);
   document.getElementById('botao-voltar').hidden = numero === 0 && !perfilAtual;
   document.getElementById('botao-voltar').textContent = numero === 0 ? 'Cancelar' : 'Voltar';
   document.getElementById('botao-avancar').textContent = numero === passos.length - 1 ? 'Salvar' : 'Continuar';

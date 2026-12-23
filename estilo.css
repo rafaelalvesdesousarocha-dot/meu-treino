@@ -150,3 +150,5 @@ dialog#exercicio > button, .botao { display: flex; width: 100%; margin: 0 0 12px
 .serie { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
 .serie strong { grid-column: 1 / -1; }
 .substitutos { display: grid; gap: 8px; }
+.substitutos .ver-todas { color: var(--destaque); font-weight: 600; }
+button.largo { width: 100%; margin-top: 8px; }
