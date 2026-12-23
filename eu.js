@@ -327,3 +327,10 @@ document.getElementById('botao-refazer-ficha').addEventListener('click', async (
   await atualizarTreinos(perfilAtual, true);
   location.hash = 'inicio';
 });
+
+// App reaberto em outro dia sem fechar: atualiza as missões e o lembrete.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !perfilAtual) return;
+  atualizarProgresso();
+  atualizarLembrete().catch(console.error);
+});

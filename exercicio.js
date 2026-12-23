@@ -93,7 +93,10 @@ async function montarRegistro(item) {
   const gravar = async (dados) => {
     try {
       await salvarRegistro(item.id, dia, dados);
-      salvo.textContent = 'Salvo.';
+      // Sem repetições a série não entra na Progressão: avisa na hora.
+      salvo.textContent = dados.series?.some((s) => s.carga && !s.reps)
+        ? `Salvo. Para contar na Progressão, preencha ${item.id === 'prancha' ? 'os segundos' : 'as repetições'}.`
+        : 'Salvo.';
     } catch (e) {
       salvo.textContent = 'Não foi possível salvar.';
     }

@@ -144,6 +144,14 @@ function gerarPlano(perfil, exercicios) {
       if (!escolher(grupo)) [...new Set(grupos)].some(escolher);
     }
 
+    // Se os desconfortos deixaram o dia quase vazio, completa até 3 com outros
+    // músculos que não usam a parte marcada.
+    let completado = false;
+    for (const grupo of 'abdomen panturrilha abdutores adutores posterior gluteos quadriceps costas ombros biceps triceps peito'.split(' ')) {
+      if (escolhidos.length >= 3) break;
+      if (escolher(grupo)) completado = true;
+    }
+
     const itens = escolhidos.map((e) => ({ id: e.id, series, ...prescricao(perfil, e) }));
     const aerobicos = candidatos('cardio');
     if (aerobicos.length) {
@@ -153,7 +161,8 @@ function gerarPlano(perfil, exercicios) {
       letra: 'ABCDE'[indice],
       titulo,
       itens,
-      incompleto: escolhidos.length < grupos.length
+      incompleto: escolhidos.length < grupos.length,
+      completado
     };
   });
 
@@ -206,7 +215,9 @@ function mostrarPlano(plano, perfil, exercicios) {
     }));
     cartao.append(cabecalho, lista);
     if (treino.incompleto) {
-      cartao.append(criar('p', 'Este treino ficou menor porque faltaram opções que respeitem o que você marcou. Converse com um professor.', 'aviso'));
+      cartao.append(criar('p', treino.completado
+        ? 'Faltaram opções dos músculos deste dia que respeitem o que você marcou, então ele foi completado com outros. Converse com um professor.'
+        : 'Este treino ficou menor porque faltaram opções que respeitem o que você marcou. Converse com um professor.', 'aviso'));
     }
     return cartao;
   }));
