@@ -1,6 +1,6 @@
 // Guarda os arquivos do app no aparelho para funcionar sem internet.
 // Aumente o número da VERSAO sempre que mudar qualquer arquivo do app.
-const VERSAO = 'treino-v8';
+const VERSAO = 'treino-v9';
 const ARQUIVOS = [
   './', 'index.html', 'estilo.css', 'tema.js', 'app.js', 'db.js', 'imc-oms.js', 'imc.js', 'questionario.js', 'treino.js', 'exercicio.js', 'backup.js', 'progresso.js', 'eu.js', 'manifest.webmanifest',
   'dados/exercicios.json',
@@ -10,7 +10,13 @@ const ARQUIVOS = [
 self.addEventListener('install', (evento) => {
   evento.waitUntil(
     caches.open(VERSAO)
-      .then((cache) => cache.addAll(ARQUIVOS.map((url) => new Request(url, { cache: 'reload' }))))
+      .then(async (cache) => {
+        await cache.addAll(ARQUIVOS.map((url) => new Request(url, { cache: 'reload' })));
+        // Guarda tambÃ©m as ilustraÃ§Ãµes. Se uma falhar, o app instala mesmo assim.
+        const { exercicios } = await (await cache.match('dados/exercicios.json')).json();
+        const imagens = [...new Set(exercicios.flatMap((e) => e.imagem ?? []))];
+        await Promise.allSettled(imagens.map((url) => cache.add(url)));
+      })
       .then(() => self.skipWaiting())
   );
 });

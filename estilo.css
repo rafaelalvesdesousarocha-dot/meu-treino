@@ -203,3 +203,9 @@ dialog.folha > select { margin: 0 0 12px; }
 .botoes-item { display: flex; gap: 8px; }
 button:disabled { opacity: .35; cursor: default; }
 .lembrete { border-color: var(--destaque); }
+
+/* Ilustrações dos exercícios */
+.ilustracao { margin: 0 0 12px; }
+.ilustracao div { display: flex; justify-content: center; gap: 8px; }
+.ilustracao img { flex: 1; min-width: 0; max-width: 60%; border-radius: 12px; }
+.ilustracao figcaption { margin-top: 6px; font-size: .75rem; }

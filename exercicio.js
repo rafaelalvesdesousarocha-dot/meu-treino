@@ -30,7 +30,24 @@ async function desenharExercicio() {
   fechar.addEventListener('click', () => janela.close());
   topo.append(criar('h2', exercicio.nome), fechar);
 
-  const imagem = criar('div', 'Imagem em breve', 'sem-imagem');
+  let imagem = criar('div', 'Sem imagem. Veja o vídeo.', 'sem-imagem');
+  if (exercicio.imagem) {
+    imagem = criar('figure', '', 'ilustracao');
+    const quadros = criar('div');
+    exercicio.imagem.forEach((caminho, i) => {
+      const img = document.createElement('img');
+      img.src = caminho;
+      img.alt = `${exercicio.nome}: ${i ? 'fim' : 'início'} do movimento`;
+      quadros.append(img);
+    });
+    const legenda = criar('figcaption', 'Desenho ilustrativo; seu aparelho pode ser diferente. ', 'suave');
+    const credito = criar('a', 'Exercise data by RepDB (repdb.co)');
+    credito.href = 'https://repdb.co';
+    credito.target = '_blank';
+    credito.rel = 'noopener';
+    legenda.append(credito);
+    imagem.append(quadros, legenda);
+  }
   const video = criar('a', 'Ver vídeo no YouTube', 'botao');
   video.href = 'https://www.youtube.com/results?search_query='
     + encodeURIComponent(`como fazer ${exercicio.nome} execução`);
