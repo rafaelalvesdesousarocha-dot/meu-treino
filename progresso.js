@@ -154,7 +154,7 @@ function cartaoNivel(p) {
 
 function linhaDeMeta(titulo, detalhe, valor, alvo, feita) {
   const linha = criar('li', '', feita ? 'feita' : '');
-  linha.append(criar('span', `${feita ? '✓ ' : ''}${titulo}`), criar('small', detalhe, 'suave'),
+  linha.append(criar('span', `${titulo}`), criar('small', detalhe, 'suave'),
     barra(valor, alvo, titulo));
   return linha;
 }
@@ -174,6 +174,7 @@ function cartaoConquistas(p) {
   lista.append(...p.conquistas.map((c) => linhaDeMeta(c.nome,
     c.feita ? c.descricao : `${c.descricao} · ${textoNumero(c.valor)} de ${textoNumero(c.alvo)}`,
     c.valor, c.alvo, c.feita)));
+  cartao.classList.add('conquistas');
   cartao.append(criar('h2', `Conquistas (${p.conquistas.filter((c) => c.feita).length} de ${p.conquistas.length})`), lista);
   return cartao;
 }
@@ -278,7 +279,14 @@ function cartaoInicio(p) {
   // Sem nenhum treino ainda, a próxima é a primeira da lista.
   const faltam = p.conquistas.filter((c) => !c.feita);
   const proxima = p.diasTreinados ? faltam.sort((a, b) => b.valor / b.alvo - a.valor / a.alvo)[0] : faltam[0];
-  const partes = [criar('p', `${p.patente} · Nível ${p.nivel}`, 'patente'), barra(p.xpNoNivel, p.xpDoNivel, 'XP do nível')];
+  const numeros = criar('div', '', 'numeros');
+  const semana = p.missoes[1];
+  for (const [valor, rotulo] of [[`${semana.valor}/${semana.alvo}`, 'dias na semana'], [p.diasTreinados, 'dias de treino'], [p.xp, 'XP total']]) {
+    const caixa = criar('div');
+    caixa.append(criar('strong', String(valor)), criar('span', rotulo));
+    numeros.append(caixa);
+  }
+  const partes = [criar('p', `${p.patente} · Nível ${p.nivel}`, 'patente'), barra(p.xpNoNivel, p.xpDoNivel, 'XP do nível'), numeros];
   if (feitas.length) partes.push(criar('p', `🏆 ${feitas.slice(-3).map((c) => c.nome).join(' · ')}`));
   if (proxima) partes.push(criar('p', `Próxima conquista: ${proxima.nome} (${proxima.descricao.toLowerCase()})`, 'suave'));
   return partes;

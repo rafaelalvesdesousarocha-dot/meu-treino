@@ -1,7 +1,7 @@
 // Aplica o tema salvo antes de a tela aparecer (evita piscar).
 function aplicarTema(tema) {
   document.documentElement.dataset.tema = tema;
-  document.querySelector('meta[name="theme-color"]').content = tema === 'escuro' ? '#111318' : '#f4f5f7';
+  document.querySelector('meta[name="theme-color"]').content = tema === 'escuro' ? '#0b0c10' : '#f2f3f7';
 }
 function temaInicial() {
   try {

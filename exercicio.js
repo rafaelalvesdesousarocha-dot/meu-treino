@@ -184,10 +184,26 @@ function opcoesDeTroca(motivo, articulacoes, perfil, exercicios, id, jaNoTreino)
     }
     return lista;
   };
-  return [
-    ...ajustar(niveis.iguais).map((e) => ({ e, titulo: 'Mesmo movimento' })),
-    ...ajustar(niveis.proximos).map((e) => ({ e, titulo: 'Mesmo músculo, movimento diferente' }))
+  const porTitulo = (lista, titulo) => lista.map((e) => ({ e, titulo }));
+  const atual = exercicios.find((e) => e.id === id);
+  const cuidado = perfil.experiencia === 'iniciante' || perfil.idade < 18;
+  const possiveis = exercicios.filter((e) => e.id !== id && !jaNoTreino.includes(e.id)
+    && e.status !== 'a_confirmar' && permitido(comDor, e) && !(cuidado && TECNICOS.includes(e.id)));
+  const jaListados = new Set([...niveis.iguais, ...niveis.proximos]);
+  const doMusculo = possiveis.filter((e) => e.g === atual.g && !jaListados.has(e));
+
+  const opcoes = [
+    ...porTitulo(ajustar(niveis.iguais), 'Mesmo movimento'),
+    ...porTitulo(ajustar(niveis.proximos), 'Mesmo músculo, movimento diferente'),
+    ...porTitulo(ajustar(doMusculo), 'Outros do mesmo músculo')
   ];
+  if (opcoes.length) return opcoes;
+
+  // A lista nunca fica vazia: primeiro abre mão do tipo pedido...
+  const outroTipo = [...jaListados, ...doMusculo].filter((e) => permitido(comDor, e));
+  if (outroTipo.length) return porTitulo(outroTipo, 'Não há desse tipo, mas estes servem');
+  // ...e, se o músculo todo está fora, oferece outros que não usam a parte marcada.
+  return porTitulo(possiveis.filter((e) => e.g !== 'cardio'), 'Outro músculo (nenhum deste serve agora)');
 }
 
 function montarSubstituir() {
@@ -239,20 +255,28 @@ function montarSubstituir() {
     lista.replaceChildren();
     if (novo === 'pesado') extra.append(criar('p', 'Antes de trocar, você também pode só diminuir a carga.', 'suave'));
     if (novo === 'dificil') extra.append(criar('p', 'Se quiser manter este, peça a um professor para mostrar a execução.', 'suave'));
-    if (novo !== 'dor') { desenhar(3); return; }
+    if (novo !== 'dor') {
+      desenhar(3);
+      // Sobe os motivos para as opÃ§Ãµes aparecerem na tela.
+      motivos.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      return;
+    }
 
     // Com dor, primeiro pergunta onde; as opções poupam essa parte do corpo.
     extra.append(criar('p', 'Onde incomoda?'), ...Object.entries(ARTICULACOES).map(([valor, rotulo]) => {
       const caixa = criarCaixa('dor-agora', valor, rotulo);
       caixa.querySelector('input').addEventListener('change', (ev) => {
         if (ev.target.checked) doresMarcadas.add(valor); else doresMarcadas.delete(valor);
-        if (doresMarcadas.size) desenhar(3); else lista.replaceChildren();
+        if (!doresMarcadas.size) { lista.replaceChildren(); return; }
+        desenhar(3);
+        lista.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       });
       return caixa;
     }), criar('p', 'Dor forte ou que persiste precisa ser avaliada por um profissional de saúde.', 'aviso'));
+    extra.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
 
-  const motivos = criar('div', '', 'substitutos');
+  const motivos = criar('div', '', 'substitutos motivos');
   motivos.append(...MOTIVOS
     .filter(([valor]) => atual.g !== 'cardio' || !['livre', 'maquina'].includes(valor))
     .map(([valor, rotulo]) => {

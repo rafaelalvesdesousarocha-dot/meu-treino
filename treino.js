@@ -30,11 +30,11 @@ const DIVISOES = {
 // Dois exercícios com o mesmo movimento não entram no mesmo treino se houver outra opção.
 // Aparelhos "a confirmar" ficam de fora.
 const PREFERENCIA = {
-  peito: 'supino-maquina:reto chest-press-inclinado:inclinado crucifixo-maquina:abrir chest-press-articulado:reto decline-press:declinado supino-ajustavel:inclinado split-push:reto supino-super-inclinado:inclinado crucifixo-deitado:abrir supino-halteres:reto supino-barra:reto',
-  costas: 'pulldown:puxada seated-row-neutra:remada puxada-remada:puxada low-row:remada pullover-articulado:pullover super-lat:puxada remada-cavalinho:remada puxada-triangulo:puxada remada-halter:remada pulldown-movel:puxada',
+  peito: 'supino-maquina:reto chest-press-inclinado:inclinado crucifixo-maquina:abrir chest-press-articulado:reto fly-simplifit:abrir chest-press-simplifit:reto decline-press:declinado supino-ajustavel:inclinado split-push:reto supino-super-inclinado:inclinado crucifixo-deitado:abrir supino-halteres:reto supino-barra:reto',
+  costas: 'pulldown:puxada seated-row-neutra:remada puxada-remada:puxada low-row:remada remada-simplifit:remada remada-triangulo:remada pullover-articulado:pullover super-lat:puxada remada-cavalinho:remada puxada-triangulo:puxada remada-halter:remada pulldown-movel:puxada',
   ombros: 'desenvolvimento-maquina:empurrar elevacao-lateral-maquina:lateral face-pull:posterior desenvolvimento-halteres:empurrar elevacao-lateral-halteres:lateral',
   biceps: 'rosca-scott:scott rosca-alternada:alternada rosca-concentrada:concentrada rosca-martelo:martelo rosca-direta-curvada:direta rosca-polia-corda:martelo',
-  triceps: 'triceps-corda:polia extensao-triceps:extensao dip-maquina:mergulho triceps-levelgym:frances seated-dip:mergulho triceps-barra:polia triceps-frances:frances',
+  triceps: 'triceps-corda:polia extensao-triceps:extensao triceps-press-simplifit:extensao dip-maquina:mergulho triceps-levelgym:frances seated-dip:mergulho triceps-barra:polia triceps-frances:frances',
   quadriceps: 'leg-45:legpress extensora:extensao hack-squat:agachamento leg-reto:legpress agachamento-maquina:agachamento hack-45:agachamento agachamento-taca:agachamento leg-declinado:legpress leg-vertical:legpress leg-corpo-movel:legpress hack-smith:agachamento agachamento-smith:agachamento afundo-halteres:afundo subida-caixa:afundo agachamento-livre:agachamento hack-livre:agachamento',
   posterior: 'mesa-flexora:flexao cadeira-flexora:flexao stiff-halteres:stiff flexora-em-pe:flexao stiff-barra:stiff',
   gluteos: 'pelvica-maquina:pelvica coice-maquina:coice terra-maquina:terra pelvica-articulada:pelvica coice-polia:coice terra-hexagonal:terra',
@@ -169,6 +169,21 @@ function gerarPlano(perfil, exercicios) {
   return { geradoEm: new Date().toISOString(), treinos };
 }
 
+// Desenho pequeno ao lado do nome; sem ilustração, um halter.
+function miniatura(exercicio) {
+  if (exercicio?.imagem) {
+    const img = document.createElement('img');
+    img.src = exercicio.imagem.at(-1);
+    img.alt = '';
+    img.loading = 'lazy';
+    img.className = 'miniatura';
+    return img;
+  }
+  const caixa = criar('span', '', 'miniatura');
+  caixa.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6 7v10M6 12h12M18 7v10M21 10v4"/></svg>';
+  return caixa;
+}
+
 // ---------- Cartões na tela Início ----------
 function criar(tag, texto, classe) {
   const elemento = document.createElement(tag);
@@ -197,7 +212,8 @@ function mostrarPlano(plano, perfil, exercicios) {
     cartao.open = abertos[indice] ?? false;
     const cabecalho = criar('summary');
     cabecalho.append(
-      criar('strong', `Treino ${treino.letra}: ${treino.titulo}`),
+      criar('span', treino.letra, 'letra'),
+      criar('strong', treino.titulo),
       criar('span', `${treino.itens.length} exercícios`, 'suave'));
     const lista = criar('ol');
     lista.append(...treino.itens.map((item, posicao) => {
@@ -206,7 +222,8 @@ function mostrarPlano(plano, perfil, exercicios) {
       botao.type = 'button';
       botao.addEventListener('click', () => abrirExercicio(indice, posicao));
       botao.append(
-        criar('span', porId.get(item.id)?.nome ?? item.id),
+        miniatura(porId.get(item.id)),
+        criar('span', porId.get(item.id)?.nome ?? item.id, 'nome'),
         criar('small', item.minutos
           ? `${item.minutos} minutos`
           : `${item.series} séries de ${item.reps} · descanso ${item.descanso} s`, 'suave'));
