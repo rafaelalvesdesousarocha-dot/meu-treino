@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Meu Treino</title>
+  <meta name="theme-color" content="#f4f5f7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Meu Treino">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icones/icone-180.png">
+  <link rel="icon" href="icones/icone-192.png">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="tema.js"></script>
+</head>
+<body>
+  <header><h1 id="titulo">Início</h1></header>
+
+  <main>
+    <section id="tela-inicio" class="tela">
+      <div class="cartao">
+        <h2>Bem-vindo</h2>
+        <p>Aqui vão aparecer suas conquistas principais e os cartões dos treinos.</p>
+        <p class="suave">O questionário chega na etapa 2 e os treinos na etapa 3.</p>
+      </div>
+    </section>
+
+    <section id="tela-progressao" class="tela" hidden>
+      <div class="cartao">
+        <h2>Progressão</h2>
+        <p>Recordes, gráficos, níveis, XP, missões e conquistas.</p>
+        <p class="suave">Chega na etapa 6.</p>
+      </div>
+    </section>
+
+    <section id="tela-eu" class="tela" hidden>
+      <div class="cartao">
+        <h2>Tema</h2>
+        <div class="opcoes" role="group" aria-label="Tema">
+          <button type="button" data-tema="claro">Claro</button>
+          <button type="button" data-tema="escuro">Escuro</button>
+        </div>
+      </div>
+      <div class="cartao">
+        <h2>Instalar no celular</h2>
+        <p id="texto-instalar">No Android (Chrome): menu ⋮ e "Instalar app" ou "Adicionar à tela inicial". No iPhone (Safari): botão Compartilhar e "Adicionar à Tela de Início".</p>
+        <button type="button" id="botao-instalar" class="principal" hidden>Instalar agora</button>
+      </div>
+      <div class="cartao">
+        <h2>Funcionamento sem internet</h2>
+        <p id="estado-offline">Verificando…</p>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Menu principal">
+    <a href="#inicio" data-tela="inicio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>
+      <span>Início</span>
+    </a>
+    <a href="#progressao" data-tela="progressao">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg>
+      <span>Progressão</span>
+    </a>
+    <a href="#eu" data-tela="eu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      <span>Eu</span>
+    </a>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
