@@ -61,3 +61,17 @@ const substituirTudo = (pares) => operar('readwrite', (loja) => {
   for (const [chave, valor] of pares) loja.put(valor, chave);
   return pedido;
 });
+
+// Todos os registros de carga, para a tela de Progressão.
+async function lerRegistros() {
+  const faixa = IDBKeyRange.bound('registro:', 'registro:\uffff');
+  let chaves;
+  const valores = await operar('readonly', (loja) => {
+    chaves = loja.getAllKeys(faixa);
+    return loja.getAll(faixa);
+  });
+  return chaves.result.map((chave, i) => {
+    const [, id, dia] = chave.split(':');
+    return { id, dia, dados: valores[i] };
+  });
+}

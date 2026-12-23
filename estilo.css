@@ -152,3 +152,27 @@ dialog#exercicio > button, .botao { display: flex; width: 100%; margin: 0 0 12px
 .substitutos { display: grid; gap: 8px; }
 .substitutos .ver-todas { color: var(--destaque); font-weight: 600; }
 button.largo { width: 100%; margin-top: 8px; }
+
+/* ---------- Progressão ---------- */
+.patente { color: var(--destaque); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; }
+.nivel { display: flex; flex-direction: column; border-color: var(--destaque); box-shadow: 0 0 16px -6px var(--destaque); }
+progress { appearance: none; width: 100%; height: 8px; margin: 6px 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--borda); }
+progress::-webkit-progress-bar { background: var(--borda); }
+progress::-webkit-progress-value { background: var(--destaque); border-radius: 4px; }
+progress::-moz-progress-bar { background: var(--destaque); }
+ul.metas { list-style: none; margin: 0; padding: 0; }
+ul.metas li { padding: 8px 0; border-top: 1px solid var(--borda); }
+ul.metas small { display: block; font-size: .85rem; }
+ul.metas li.feita span { font-weight: 700; }
+.grafico { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.grafico text { fill: var(--suave); font-size: 11px; }
+.grafico .grade { stroke: var(--borda); stroke-width: 1; }
+.grafico .guia { stroke: var(--suave); stroke-width: 1; }
+.grafico .linha { fill: none; stroke: var(--destaque); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.grafico .ponto { fill: var(--destaque); stroke: var(--cartao); stroke-width: 2; }
+.leitura { margin-top: 8px; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+td { padding: 6px 0; border-top: 1px solid var(--borda); vertical-align: top; }
+td + td { text-align: right; padding-left: 8px; white-space: nowrap; }
+.substitutos button[aria-pressed="true"] { font-weight: 600; }
+.substitutos p { margin: 0; }

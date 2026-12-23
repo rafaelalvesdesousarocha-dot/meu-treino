@@ -141,22 +141,52 @@ function montarDescanso(segundos) {
 }
 
 // ---------- Substituir ----------
+const MOTIVOS = [
+  ['gosto', 'Não gosto deste exercício'],
+  ['pesado', 'Está muito pesado'],
+  ['dificil', 'É muito difícil de fazer'],
+  ['dor', 'Desconforto ou lesão'],
+  ['livre', 'Quero fazer com peso livre'],
+  ['maquina', 'Quero fazer na máquina ou polia']
+];
+
+// Opções para um motivo de troca. Trocar não exige desconforto nenhum.
+function opcoesDeTroca(motivo, articulacoes, perfil, exercicios, id, jaNoTreino) {
+  const comDor = { ...perfil, desconfortos: [...perfil.desconfortos, ...articulacoes] };
+  const niveis = substitutos(comDor, exercicios, id, jaNoTreino);
+  const facilidade = { maquina: 0, polia: 1, livre: 2, cardio: 0 };
+  const ajustar = (lista) => {
+    if (motivo === 'livre') return lista.filter((e) => e.tipo === 'livre');
+    if (motivo === 'maquina') return lista.filter((e) => e.tipo === 'maquina' || e.tipo === 'polia');
+    if (motivo === 'pesado' || motivo === 'dificil') {
+      // Primeiro as versões guiadas, sem os movimentos mais técnicos.
+      return lista.filter((e) => !TECNICOS.includes(e.id)).sort((a, b) => facilidade[a.tipo] - facilidade[b.tipo]);
+    }
+    return lista;
+  };
+  return [
+    ...ajustar(niveis.iguais).map((e) => ({ e, titulo: 'Mesmo movimento' })),
+    ...ajustar(niveis.proximos).map((e) => ({ e, titulo: 'Mesmo músculo, movimento diferente' }))
+  ];
+}
+
 function montarSubstituir() {
   const botao = criar('button', 'Substituir exercício', 'principal');
   botao.type = 'button';
-  const opcoes = criar('div', '', 'substitutos');
-  opcoes.hidden = true;
+  const painel = criar('div', '', 'substitutos');
+  painel.hidden = true;
 
   const treino = contexto.plano.treinos[aberto.treino];
   const item = treino.itens[aberto.posicao];
-  const { iguais, proximos } = substitutos(contexto.perfil, contexto.exercicios, item.id, treino.itens.map((i) => i.id));
-  const todas = [
-    ...iguais.map((e) => ({ e, titulo: 'Mesmo movimento' })),
-    ...proximos.map((e) => ({ e, titulo: 'Mesmo músculo, movimento diferente' }))
-  ];
+  const atual = porIdAtual(item.id);
+  const extra = criar('div', '', 'substitutos');  // dica ou escolha da articulação
+  const lista = criar('div', '', 'substitutos');
+  const doresMarcadas = new Set();
+  let motivo = null;
 
-  // Mostra 3 e deixa o resto para o botão "Ver todas".
   const desenhar = (quantas) => {
+    const todas = opcoesDeTroca(motivo, [...doresMarcadas], contexto.perfil, contexto.exercicios,
+      item.id, treino.itens.map((i) => i.id));
     const partes = [];
     let anterior = '';
     for (const { e, titulo } of todas.slice(0, quantas)) {
@@ -174,17 +204,51 @@ function montarSubstituir() {
       partes.push(mais);
     }
     if (!todas.length) {
-      partes.push(criar('p', 'Não há outra opção que respeite o que você marcou.', 'aviso'));
+      partes.push(criar('p', motivo === 'dor'
+        ? 'Nenhum exercício deste músculo poupa essa parte do corpo. Pule este por hoje e converse com um professor.'
+        : 'Não encontrei opção desse tipo para este exercício. Escolha outro motivo.', 'aviso'));
     }
-    opcoes.replaceChildren(...partes);
+    lista.replaceChildren(...partes);
   };
-  desenhar(3);
+
+  const escolherMotivo = (novo) => {
+    motivo = novo;
+    doresMarcadas.clear();
+    for (const b of motivos.children) b.setAttribute('aria-pressed', String(b.dataset.motivo === novo));
+    extra.replaceChildren();
+    lista.replaceChildren();
+    if (novo === 'pesado') extra.append(criar('p', 'Antes de trocar, você também pode só diminuir a carga.', 'suave'));
+    if (novo === 'dificil') extra.append(criar('p', 'Se quiser manter este, peça a um professor para mostrar a execução.', 'suave'));
+    if (novo !== 'dor') { desenhar(3); return; }
+
+    // Com dor, primeiro pergunta onde; as opções poupam essa parte do corpo.
+    extra.append(criar('p', 'Onde incomoda?'), ...Object.entries(ARTICULACOES).map(([valor, rotulo]) => {
+      const caixa = criarCaixa('dor-agora', valor, rotulo);
+      caixa.querySelector('input').addEventListener('change', (ev) => {
+        if (ev.target.checked) doresMarcadas.add(valor); else doresMarcadas.delete(valor);
+        if (doresMarcadas.size) desenhar(3); else lista.replaceChildren();
+      });
+      return caixa;
+    }), criar('p', 'Dor forte ou que persiste precisa ser avaliada por um profissional de saúde.', 'aviso'));
+  };
+
+  const motivos = criar('div', '', 'substitutos');
+  motivos.append(...MOTIVOS
+    .filter(([valor]) => atual.g !== 'cardio' || !['livre', 'maquina'].includes(valor))
+    .map(([valor, rotulo]) => {
+      const b = criar('button', rotulo);
+      b.type = 'button';
+      b.dataset.motivo = valor;
+      b.addEventListener('click', () => escolherMotivo(valor));
+      return b;
+    }));
+  painel.append(criar('h3', 'Por que quer trocar?'), motivos, extra, lista);
 
   botao.addEventListener('click', () => {
-    opcoes.hidden = !opcoes.hidden;
-    if (!opcoes.hidden) opcoes.scrollIntoView({ block: 'nearest' });
+    painel.hidden = !painel.hidden;
+    if (!painel.hidden) painel.scrollIntoView({ block: 'nearest' });
   });
-  return [botao, opcoes];
+  return [botao, painel];
 }
 
 async function trocar(novoId) {

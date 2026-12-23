@@ -231,6 +231,7 @@ async function atualizarTreinos(perfil, refazer) {
       await salvarPlano(plano);
     }
     mostrarPlano(plano, perfil, exercicios);
+    await atualizarProgresso();
   } catch (e) {
     console.error(e);
     document.getElementById('lista-treinos').replaceChildren(
