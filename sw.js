@@ -1,6 +1,6 @@
 // Guarda os arquivos do app no aparelho para funcionar sem internet.
 // Aumente o número da VERSAO sempre que mudar qualquer arquivo do app.
-const VERSAO = 'treino-v14';
+const VERSAO = 'treino-v15';
 const ARQUIVOS = [
   './', 'index.html', 'estilo.css', 'tema.js', 'app.js', 'db.js', 'imc-oms.js', 'imc.js', 'questionario.js', 'treino.js', 'exercicio.js', 'backup.js', 'progresso.js', 'eu.js', 'manifest.webmanifest',
   'dados/exercicios.json',

@@ -161,68 +161,38 @@ function montarDescanso(segundos) {
 }
 
 // ---------- Substituir ----------
-const MOTIVOS = [
-  ['gosto', 'Não gosto deste exercício'],
-  ['pesado', 'Está muito pesado'],
-  ['dificil', 'É muito difícil de fazer'],
-  ['dor', 'Desconforto ou lesão'],
-  ['livre', 'Quero fazer com peso livre'],
-  ['maquina', 'Quero fazer na máquina ou polia']
-];
-
-// Opções para um motivo de troca. Trocar não exige desconforto nenhum.
-function opcoesDeTroca(motivo, articulacoes, perfil, exercicios, id, jaNoTreino) {
-  const comDor = { ...perfil, desconfortos: [...perfil.desconfortos, ...articulacoes] };
-  const niveis = substitutos(comDor, exercicios, id, jaNoTreino);
-  const facilidade = { maquina: 0, polia: 1, livre: 2, cardio: 0 };
-  const ajustar = (lista) => {
-    if (motivo === 'livre') return lista.filter((e) => e.tipo === 'livre');
-    if (motivo === 'maquina') return lista.filter((e) => e.tipo === 'maquina' || e.tipo === 'polia');
-    if (motivo === 'pesado' || motivo === 'dificil') {
-      // Primeiro as versões guiadas, sem os movimentos mais técnicos.
-      return lista.filter((e) => !ehTecnico(e)).sort((a, b) => facilidade[a.tipo] - facilidade[b.tipo]);
-    }
-    return lista;
-  };
+// Mostra direto os exercícios mais parecidos, do mais para o menos similar.
+// Os desconfortos marcados nas respostas continuam sendo respeitados.
+function opcoesDeTroca(perfil, exercicios, id, jaNoTreino) {
   const porTitulo = (lista, titulo) => lista.map((e) => ({ e, titulo }));
+  const { iguais, proximos } = substitutos(perfil, exercicios, id, jaNoTreino);
   const atual = exercicios.find((e) => e.id === id);
   const cuidado = perfil.experiencia === 'iniciante' || perfil.idade < 18;
-  const possiveis = exercicios.filter((e) => e.id !== id && !jaNoTreino.includes(e.id)
-    && e.status !== 'a_confirmar' && !e.soBanco && permitido(comDor, e) && !(cuidado && ehTecnico(e)));
-  const jaListados = new Set([...niveis.iguais, ...niveis.proximos]);
-  const doMusculo = possiveis.filter((e) => e.g === atual.g && !jaListados.has(e));
+  const possiveis = exercicios.filter((e) => e.id !== id && !jaNoTreino.includes(e.id) && !e.soBanco
+    && e.status !== 'a_confirmar' && permitido(perfil, e) && !(cuidado && ehTecnico(e)));
+  const doMusculo = possiveis.filter((e) => e.g === atual.g && !iguais.includes(e) && !proximos.includes(e));
 
   const opcoes = [
-    ...porTitulo(ajustar(niveis.iguais), 'Mesmo movimento'),
-    ...porTitulo(ajustar(niveis.proximos), 'Mesmo músculo, movimento diferente'),
-    ...porTitulo(ajustar(doMusculo), 'Outros do mesmo músculo')
+    ...porTitulo(iguais, 'Mais parecidos'),
+    ...porTitulo(proximos, 'Mesmo músculo, movimento diferente'),
+    ...porTitulo(doMusculo, 'Outros do mesmo músculo')
   ];
   if (opcoes.length) return opcoes;
-
-  // A lista nunca fica vazia: primeiro abre mão do tipo pedido...
-  const outroTipo = [...jaListados, ...doMusculo].filter((e) => permitido(comDor, e));
-  if (outroTipo.length) return porTitulo(outroTipo, 'Não há desse tipo, mas estes servem');
-  // ...e, se o músculo todo está fora, oferece outros que não usam a parte marcada.
+  // A lista nunca fica vazia: se o músculo todo está fora, oferece outros.
   return porTitulo(possiveis.filter((e) => e.g !== 'cardio'), 'Outro músculo (nenhum deste serve agora)');
 }
 
 function montarSubstituir() {
   const botao = criar('button', 'Substituir exercício', 'principal');
   botao.type = 'button';
-  const painel = criar('div', '', 'substitutos');
-  painel.hidden = true;
+  const lista = criar('div', '', 'substitutos');
+  lista.hidden = true;
 
   const treino = contexto.plano.treinos[aberto.treino];
   const item = treino.itens[aberto.posicao];
-  const atual = porIdAtual(item.id);
-  const extra = criar('div', '', 'substitutos');  // dica ou escolha da articulação
-  const lista = criar('div', '', 'substitutos');
-  const doresMarcadas = new Set();
-  let motivo = null;
 
   const desenhar = (quantas) => {
-    const todas = opcoesDeTroca(motivo, [...doresMarcadas], contexto.perfil, contexto.exercicios,
-      item.id, treino.itens.map((i) => i.id));
+    const todas = opcoesDeTroca(contexto.perfil, contexto.exercicios, item.id, treino.itens.map((i) => i.id));
     const partes = [];
     let anterior = '';
     for (const { e, titulo } of todas.slice(0, quantas)) {
@@ -239,60 +209,18 @@ function montarSubstituir() {
       mais.addEventListener('click', () => desenhar(todas.length));
       partes.push(mais);
     }
-    if (!todas.length) {
-      partes.push(criar('p', motivo === 'dor'
-        ? 'Nenhum exercício deste músculo poupa essa parte do corpo. Pule este por hoje e converse com um professor.'
-        : 'Não encontrei opção desse tipo para este exercício. Escolha outro motivo.', 'aviso'));
-    }
+    if (!todas.length) partes.push(criar('p', 'Não há opção para este exercício agora.', 'aviso'));
     lista.replaceChildren(...partes);
   };
 
-  const escolherMotivo = (novo) => {
-    motivo = novo;
-    doresMarcadas.clear();
-    for (const b of motivos.children) b.setAttribute('aria-pressed', String(b.dataset.motivo === novo));
-    extra.replaceChildren();
-    lista.replaceChildren();
-    if (novo === 'pesado') extra.append(criar('p', 'Antes de trocar, você também pode só diminuir a carga.', 'suave'));
-    if (novo === 'dificil') extra.append(criar('p', 'Se quiser manter este, peça a um professor para mostrar a execução.', 'suave'));
-    if (novo !== 'dor') {
-      desenhar(3);
-      // Sobe os motivos para as opÃ§Ãµes aparecerem na tela.
-      motivos.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      return;
-    }
-
-    // Com dor, primeiro pergunta onde; as opções poupam essa parte do corpo.
-    extra.append(criar('p', 'Onde incomoda?'), ...Object.entries(ARTICULACOES).map(([valor, rotulo]) => {
-      const caixa = criarCaixa('dor-agora', valor, rotulo);
-      caixa.querySelector('input').addEventListener('change', (ev) => {
-        if (ev.target.checked) doresMarcadas.add(valor); else doresMarcadas.delete(valor);
-        if (!doresMarcadas.size) { lista.replaceChildren(); return; }
-        desenhar(3);
-        lista.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      });
-      return caixa;
-    }), criar('p', 'Dor forte ou que persiste precisa ser avaliada por um profissional de saúde.', 'aviso'));
-    extra.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  };
-
-  const motivos = criar('div', '', 'substitutos motivos');
-  motivos.append(...MOTIVOS
-    .filter(([valor]) => atual.g !== 'cardio' || !['livre', 'maquina'].includes(valor))
-    .map(([valor, rotulo]) => {
-      const b = criar('button', rotulo);
-      b.type = 'button';
-      b.dataset.motivo = valor;
-      b.addEventListener('click', () => escolherMotivo(valor));
-      return b;
-    }));
-  painel.append(criar('h3', 'Por que quer trocar?'), motivos, extra, lista);
-
   botao.addEventListener('click', () => {
-    painel.hidden = !painel.hidden;
-    if (!painel.hidden) painel.scrollIntoView({ block: 'nearest' });
+    lista.hidden = !lista.hidden;
+    if (lista.hidden) return;
+    desenhar(6);
+    // Sobe o botão para as opções aparecerem na tela.
+    botao.scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
-  return [botao, painel];
+  return [botao, lista];
 }
 
 async function trocar(novoId) {

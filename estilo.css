@@ -297,7 +297,3 @@ td + td { text-align: right; padding-left: 8px; white-space: nowrap; font-weight
 .lembrete { border: 2px solid var(--destaque); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-
-/* Motivos da troca em duas colunas, para as opções caberem na tela */
-.substitutos.motivos { grid-template-columns: 1fr 1fr; }
-.substitutos.motivos button { min-height: 56px; padding: 6px 10px; font-size: .88rem; line-height: 1.3; }
