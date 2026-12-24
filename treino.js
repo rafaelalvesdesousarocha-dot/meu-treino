@@ -95,23 +95,30 @@ function candidatosDoGrupo(perfil, porId, grupo) {
 let parecidos = {};
 
 // Todas as trocas possíveis para um exercício, separadas em dois níveis:
-// "iguais" fazem o mesmo movimento; "proximos" trabalham o músculo de outro jeito.
+// "iguais" são os similares do banco (mesmo músculo e movimento, outro equipamento);
+// "proximos" trabalham o músculo de um jeito parecido.
+// Exercícios "soBanco" (calistenia) nunca são oferecidos.
+const ehTecnico = (e) => e.tecnico || TECNICOS.includes(e.id);
+
 function substitutos(perfil, exercicios, id, jaNoTreino) {
   const atual = exercicios.find((e) => e.id === id);
   if (!atual) return { iguais: [], proximos: [] };
   const cuidado = perfil.experiencia === 'iniciante' || perfil.idade < 18;
   const ordemCardio = ['esteira', 'remo', 'bicicleta', 'eliptico', 'escada', 'esteira-curva', 'bicicleta-ventoinha'];
-  const posicao = (e) => atual.g === 'cardio'
-    ? ordemCardio.indexOf(e.id)
-    : PREFERENCIA[e.g].split(' ').findIndex((i) => i.split(':')[0] === e.id);
-  const possiveis = exercicios.filter((e) => e.id !== id && !jaNoTreino.includes(e.id)
-    && e.status !== 'a_confirmar' && permitido(perfil, e) && !(cuidado && TECNICOS.includes(e.id)));
-  const doPadrao = (padrao) => possiveis.filter((e) => e.padrao === padrao)
-    .sort((a, b) => posicao(a) - posicao(b));
-  return {
-    iguais: doPadrao(atual.padrao),
-    proximos: (parecidos[atual.padrao] ?? []).flatMap(doPadrao)
+  // Primeiro os que o gerador de treinos prefere; os demais do banco vêm depois.
+  const posicao = (e) => {
+    const i = atual.g === 'cardio'
+      ? ordemCardio.indexOf(e.id)
+      : PREFERENCIA[e.g].split(' ').findIndex((p) => p.split(':')[0] === e.id);
+    return i < 0 ? 999 : i;
   };
+  const emOrdem = (lista) => lista.sort((a, b) => posicao(a) - posicao(b));
+  const possiveis = exercicios.filter((e) => e.id !== id && !e.soBanco && !jaNoTreino.includes(e.id)
+    && e.status !== 'a_confirmar' && permitido(perfil, e) && !(cuidado && ehTecnico(e)));
+  const iguais = emOrdem(possiveis.filter((e) => atual.similares.includes(e.id)));
+  const proximos = [atual.padrao, ...(parecidos[atual.padrao] ?? [])].flatMap((padrao) =>
+    emOrdem(possiveis.filter((e) => e.padrao === padrao && !iguais.includes(e))));
+  return { iguais, proximos };
 }
 
 function gerarPlano(perfil, exercicios) {

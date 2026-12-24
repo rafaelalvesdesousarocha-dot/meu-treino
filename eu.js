@@ -295,7 +295,7 @@ function desenharEditor() {
   novo.append(new Option('Escolha um exercício', ''));
   const usados = new Set(treino.itens.map((i) => i.id));
   for (const [grupo, titulo] of Object.entries(GRUPOS)) {
-    const doGrupo = exercicios.filter((e) => e.g === grupo && !usados.has(e.id) && permitido(perfil, e));
+    const doGrupo = exercicios.filter((e) => e.g === grupo && !e.soBanco && !usados.has(e.id) && permitido(perfil, e));
     if (!doGrupo.length) continue;
     const bloco = document.createElement('optgroup');
     bloco.label = titulo;

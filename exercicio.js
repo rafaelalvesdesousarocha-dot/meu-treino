@@ -180,7 +180,7 @@ function opcoesDeTroca(motivo, articulacoes, perfil, exercicios, id, jaNoTreino)
     if (motivo === 'maquina') return lista.filter((e) => e.tipo === 'maquina' || e.tipo === 'polia');
     if (motivo === 'pesado' || motivo === 'dificil') {
       // Primeiro as versões guiadas, sem os movimentos mais técnicos.
-      return lista.filter((e) => !TECNICOS.includes(e.id)).sort((a, b) => facilidade[a.tipo] - facilidade[b.tipo]);
+      return lista.filter((e) => !ehTecnico(e)).sort((a, b) => facilidade[a.tipo] - facilidade[b.tipo]);
     }
     return lista;
   };
@@ -188,7 +188,7 @@ function opcoesDeTroca(motivo, articulacoes, perfil, exercicios, id, jaNoTreino)
   const atual = exercicios.find((e) => e.id === id);
   const cuidado = perfil.experiencia === 'iniciante' || perfil.idade < 18;
   const possiveis = exercicios.filter((e) => e.id !== id && !jaNoTreino.includes(e.id)
-    && e.status !== 'a_confirmar' && permitido(comDor, e) && !(cuidado && TECNICOS.includes(e.id)));
+    && e.status !== 'a_confirmar' && !e.soBanco && permitido(comDor, e) && !(cuidado && ehTecnico(e)));
   const jaListados = new Set([...niveis.iguais, ...niveis.proximos]);
   const doMusculo = possiveis.filter((e) => e.g === atual.g && !jaListados.has(e));
 

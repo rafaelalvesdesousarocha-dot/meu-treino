@@ -32,7 +32,7 @@ async function montarExercicios() {
   const destino = document.getElementById('lista-exercicios');
   const exercicios = await carregarBiblioteca();
   for (const [grupo, titulo] of Object.entries(GRUPOS)) {
-    const doGrupo = exercicios.filter((e) => e.g === grupo);
+    const doGrupo = exercicios.filter((e) => e.g === grupo && !e.soBanco);
     if (!doGrupo.length) continue;
     const cabecalho = document.createElement('h3');
     cabecalho.textContent = titulo;
