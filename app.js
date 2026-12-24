@@ -1,5 +1,5 @@
 // ---------- Menu e telas ----------
-const TELAS = { inicio: 'Início', progressao: 'Progressão', eu: 'Eu' };
+const TELAS = { inicio: 'Início', progressao: 'Progressão', eu: 'Eu', config: 'Configurações', exercicios: 'Exercícios' };
 
 function mostrarTela() {
   const pedida = location.hash.slice(1);

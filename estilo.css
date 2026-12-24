@@ -297,3 +297,25 @@ td + td { text-align: right; padding-left: 8px; white-space: nowrap; font-weight
 .lembrete { border: 2px solid var(--destaque); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- Engrenagem e lista de todos os exercícios ---------- */
+header { position: relative; }
+.engrenagem {
+  position: absolute; right: 16px; top: calc(16px + env(safe-area-inset-top));
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px;
+  background: var(--cartao); border: 1px solid var(--borda); color: var(--texto);
+}
+.engrenagem svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+h1 { padding-right: 56px; }
+.botao-grande {
+  display: flex; justify-content: center; align-items: center; min-height: 50px; margin-top: 8px;
+  border-radius: 14px; background: var(--grad); color: #fff; font-weight: 750; text-decoration: none;
+}
+.voltar { display: inline-block; padding: 8px 0; font-weight: 700; text-decoration: none; }
+#busca { margin: 4px 0 10px; }
+#lista-banco { list-style: none; padding: 4px 14px; }
+#lista-banco li + li { border-top: 1px solid var(--borda); }
+button.item {
+  display: grid; grid-template-columns: 60px 1fr; gap: 0 12px; align-items: center;
+  width: 100%; padding: 10px 0; border: 0; border-radius: 0; background: none; text-align: left;
+}

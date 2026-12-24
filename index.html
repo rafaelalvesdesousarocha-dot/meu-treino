@@ -17,6 +17,10 @@
   <header>
     <p class="marca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6 7v10M6 12h12M18 7v10M21 10v4"/></svg>Meu Treino</p>
     <h1 id="titulo">Início</h1>
+  
+    <a class="engrenagem" href="#config" aria-label="Configurações">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </a>
   </header>
 
   <main>
@@ -76,6 +80,13 @@
         <p class="suave">O arquivo contém seus dados pessoais e não tem senha.</p>
         <input type="file" id="arquivo-backup" accept=".json,application/json" hidden>
       </div>
+    </section>
+    <section id="tela-config" class="tela" hidden>
+      <div class="cartao">
+        <h2>Exercícios</h2>
+        <p>Veja todos os exercícios do app, com desenho e informações.</p>
+        <a class="botao-grande" href="#exercicios">Ver todos os exercícios</a>
+      </div>
       <div class="cartao">
         <h2>Tema</h2>
         <div class="opcoes" role="group" aria-label="Tema">
@@ -89,12 +100,20 @@
         <button type="button" id="botao-instalar" class="principal" hidden>Instalar agora</button>
       </div>
       <div class="cartao">
-        <h2>Funcionamento sem internet</h2>
+        <h2>Sobre o app</h2>
         <p id="estado-offline">Verificando…</p>
-        <p class="suave">Versão: etapa 11.1</p>
+        <p class="suave">Versão: etapa 12</p>
         <p class="suave">Ilustrações: <a href="https://repdb.co" target="_blank" rel="noopener">Exercise data by RepDB (repdb.co)</a></p>
       </div>
     </section>
+
+    <section id="tela-exercicios" class="tela" hidden>
+      <a class="voltar" href="#config">‹ Configurações</a>
+      <input type="search" id="busca" placeholder="Procurar pelo nome" aria-label="Procurar exercício pelo nome" autocomplete="off">
+      <p id="total-banco" class="suave" role="status"></p>
+      <ul id="lista-banco" class="cartao"></ul>
+    </section>
+
 
     <form id="questionario" novalidate hidden>
       <p id="contador-passo" class="suave"></p>
@@ -199,6 +218,7 @@
 
   <dialog id="galeria" class="folha" aria-label="Galeria de progresso"></dialog>
   <dialog id="editor" class="folha" aria-label="Editar treino"></dialog>
+  <dialog id="detalhe" class="folha" aria-label="Ficha do exercício"></dialog>
 
   <nav aria-label="Menu principal">
     <a href="#inicio" data-tela="inicio">
@@ -223,6 +243,7 @@
   <script src="exercicio.js"></script>
   <script src="progresso.js"></script>
   <script src="eu.js"></script>
+  <script src="biblioteca.js"></script>
   <script src="questionario.js"></script>
   <script src="backup.js"></script>
 </body>

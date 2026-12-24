@@ -30,29 +30,8 @@ async function desenharExercicio() {
   fechar.addEventListener('click', () => janela.close());
   topo.append(criar('h2', exercicio.nome), fechar);
 
-  let imagem = criar('div', 'Sem imagem. Veja o vídeo.', 'sem-imagem');
-  if (exercicio.imagem) {
-    imagem = criar('figure', '', 'ilustracao');
-    const quadros = criar('div');
-    exercicio.imagem.forEach((caminho, i) => {
-      const img = document.createElement('img');
-      img.src = caminho;
-      img.alt = `${exercicio.nome}: ${i ? 'fim' : 'início'} do movimento`;
-      quadros.append(img);
-    });
-    const legenda = criar('figcaption', 'Desenho ilustrativo; seu aparelho pode ser diferente. ', 'suave');
-    const credito = criar('a', 'Exercise data by RepDB (repdb.co)');
-    credito.href = 'https://repdb.co';
-    credito.target = '_blank';
-    credito.rel = 'noopener';
-    legenda.append(credito);
-    imagem.append(quadros, legenda);
-  }
-  const video = criar('a', 'Ver vídeo no YouTube', 'botao');
-  video.href = 'https://www.youtube.com/results?search_query='
-    + encodeURIComponent(`como fazer ${exercicio.nome} execução`);
-  video.target = '_blank';
-  video.rel = 'noopener';
+  const imagem = montarImagem(exercicio);
+  const video = linkDeVideo(exercicio);
 
   const meta = criar('p', item.minutos
     ? `Meta: ${item.minutos} minutos`
@@ -69,6 +48,38 @@ async function desenharExercicio() {
   if (!item.minutos) partes.push(montarDescanso(item.descanso));
   partes.push(...montarSubstituir());
   janela.replaceChildren(...partes);
+}
+
+// Desenho e vídeo: usados aqui e na lista de todos os exercícios.
+function montarImagem(exercicio) {
+  if (!exercicio.imagem) return criar('div', 'Sem imagem. Veja o vídeo.', 'sem-imagem');
+  const figura = criar('figure', '', 'ilustracao');
+  const quadros = criar('div');
+  exercicio.imagem.forEach((caminho, i) => {
+    const img = document.createElement('img');
+    img.src = caminho;
+    img.alt = `${exercicio.nome}: ${i ? 'fim' : 'início'} do movimento`;
+    quadros.append(img);
+  });
+  const legenda = criar('figcaption', exercicio.imagemAproximada
+    ? 'Desenho aproximado: mostra um movimento parecido. Confira no vídeo. '
+    : 'Desenho ilustrativo; seu aparelho pode ser diferente. ', 'suave');
+  const credito = criar('a', 'Exercise data by RepDB (repdb.co)');
+  credito.href = 'https://repdb.co';
+  credito.target = '_blank';
+  credito.rel = 'noopener';
+  legenda.append(credito);
+  figura.append(quadros, legenda);
+  return figura;
+}
+
+function linkDeVideo(exercicio) {
+  const video = criar('a', 'Ver vídeo no YouTube', 'botao');
+  video.href = 'https://www.youtube.com/results?search_query='
+    + encodeURIComponent(`como fazer ${exercicio.nome} execução`);
+  video.target = '_blank';
+  video.rel = 'noopener';
+  return video;
 }
 
 // ---------- Registro de carga e repetições ----------
