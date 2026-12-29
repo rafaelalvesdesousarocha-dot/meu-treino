@@ -1,8 +1,8 @@
 // Guarda os arquivos do app no aparelho para funcionar sem internet.
 // Aumente o número da VERSAO sempre que mudar qualquer arquivo do app.
-const VERSAO = 'treino-v23';
+const VERSAO = 'treino-v24';
 const ARQUIVOS = [
-  './', 'index.html', 'estilo.css', 'tema.js', 'app.js', 'db.js', 'imc-oms.js', 'imc.js', 'questionario.js', 'treino.js', 'exercicio.js', 'backup.js', 'progresso.js', 'sessao.js', 'eu.js', 'amigos.js', 'grupos.js', 'chat.js', 'xp.js', 'biblioteca.js', 'manifest.webmanifest',
+  './', 'index.html', 'estilo.css', 'tema.js', 'app.js', 'db.js', 'imc-oms.js', 'imc.js', 'questionario.js', 'treino.js', 'exercicio.js', 'backup.js', 'progresso.js', 'sessao.js', 'eu.js', 'amigos.js', 'grupos.js', 'chat.js', 'xp.js', 'avisos.js', 'biblioteca.js', 'manifest.webmanifest',
   'dados/exercicios.json',
   'icones/icone-180.png', 'icones/icone-192.png', 'icones/icone-512.png'
 ];
@@ -38,4 +38,23 @@ self.addEventListener('fetch', (evento) => {
     caches.match(evento.request, { cacheName: VERSAO, ignoreSearch: true })
       .then((guardado) => guardado || fetch(evento.request))
   );
+});
+
+// Aviso de mensagem nova no grupo. O texto da mensagem não vem no aviso.
+self.addEventListener('push', (evento) => {
+  const { grupo, nome } = evento.data?.json() ?? {};
+  evento.waitUntil(self.clients.matchAll({ type: 'window' }).then((janelas) => {
+    if (janelas.some((j) => j.focused)) return; // com o app na tela não precisa
+    return self.registration.showNotification('Meu Treino', {
+      body: nome ? `Nova mensagem no grupo ${nome}` : 'Nova mensagem no grupo',
+      tag: grupo, // várias mensagens do mesmo grupo viram um aviso só
+      icon: 'icones/icone-192.png'
+    });
+  }));
+});
+
+self.addEventListener('notificationclick', (evento) => {
+  evento.notification.close();
+  evento.waitUntil(self.clients.matchAll({ type: 'window' }).then((janelas) =>
+    janelas.length ? janelas[0].focus() : self.clients.openWindow('./#amigos')));
 });

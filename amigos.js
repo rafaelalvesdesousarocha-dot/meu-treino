@@ -187,7 +187,11 @@ function cartaoDoPerfil(perfil) {
       const eu = conta.ler();
       document.getElementById('tela-amigos').replaceChildren(formularioDePerfil(perfil, eu));
     }, 'largo'),
-    botaoDe('Sair da conta', () => { conta.sair(); desenharAmigos(); }, 'largo'));
+    botaoDe('Sair da conta', async () => {
+      await desativarAvisos().catch(console.error);
+      conta.sair();
+      desenharAmigos();
+    }, 'largo'));
   return c;
 }
 
@@ -389,4 +393,4 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !d
 addEventListener('online', desenharAmigos);
 // eu.js e treino.js (que têm funções usadas aqui) já foram carregados.
 guardarConvite();
-concluirLogin().then(() => { desenharAmigos(); enviarTreinos(); });
+concluirLogin().then(() => { desenharAmigos(); enviarTreinos(); renovarAvisos(); });

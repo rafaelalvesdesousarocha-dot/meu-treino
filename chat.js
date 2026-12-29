@@ -123,6 +123,7 @@ function abrirChat(grupo, eu) {
     if (await chamarNoChat('enviar_mensagem', { g: grupo.id, texto_msg: texto, foto_msg: foto })) {
       entrada.value = '';
       tirarFoto();
+      acesso().then((a) => a && chamarAvisar(a, { grupo: grupo.id })).catch(console.error);
       await atualizar();
       lista.scrollTop = lista.scrollHeight;
     }

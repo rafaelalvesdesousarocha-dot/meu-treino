@@ -202,7 +202,7 @@ function telaDoGrupo(grupo, eu, amigos, ranking) {
     }, 'principal'));
   }
 
-  topo.append(botaoDe('💬 Abrir chat', () => abrirChat(grupo, eu), 'principal'));
+  topo.append(botaoDe('💬 Abrir chat', () => abrirChat(grupo, eu), 'principal'), botaoDeAvisos());
 
   // Ranking: maior XP primeiro (empate: mais dias). O servidor já manda nessa ordem.
   const maisDias = Math.max(0, ...ranking.map((r) => r.dias));
