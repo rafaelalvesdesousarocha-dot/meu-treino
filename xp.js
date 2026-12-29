@@ -52,12 +52,13 @@ async function enviarTreinos() {
       finalizados.add(dia);
       if (sessao.quando && !(horas.get(dia) > sessao.quando)) horas.set(dia, sessao.quando);
     }
-    if (!finalizados.size) return;
+    const emDuelo = exerciciosEmDuelo();
+    if (!finalizados.size && !emDuelo.length) return;
     const registros = await lerRegistros();
     const dias = resumoDosDias(registros, finalizados, perfil.idade)
       .map((d) => ({ ...d, quando: horas.get(d.dia) ?? null }));
     if (dias.length) await chamar('enviar_dias', { dias }, eu);
-    const marcas = marcasDosDias(registros, finalizados, perfil.idade).slice(-3000);
+    const marcas = marcasDosDias(registros, finalizados, perfil.idade, emDuelo).slice(-3000);
     if (marcas.length) await chamar('enviar_marcas', { marcas }, eu);
   } catch (e) {
     console.error(e); // quem ainda não criou o perfil também cai aqui

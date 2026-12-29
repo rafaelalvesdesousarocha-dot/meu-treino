@@ -1,7 +1,7 @@
 // ---------- Chat do grupo. Usa as funções de amigos.js e grupos.js. ----------
 const fotosDoChat = new Map(); // cada foto é baixada uma vez só
 
-function abrirChat(grupo, eu) {
+function abrirChat(grupo, eu, nomeDe) {
   const souLider = grupo.lider === eu.id;
   const janela = criar('dialog', '', 'chat');
   janela.setAttribute('aria-label', `Chat de ${grupo.nome}`);
@@ -130,7 +130,16 @@ function abrirChat(grupo, eu) {
     enviar.disabled = false;
   });
 
-  janela.append(topo, lista, aviso, previa, formulario);
+  const sistema = criar('div');
+  const desenharSistema = () => sistema.replaceChildren(avisoDoSistema(grupo, eu, nomeDe, async () => {
+    const resposta = await chamarNoChat('ver_grupo', { g: grupo.id });
+    if (resposta?.dados) grupo = resposta.dados;
+    desenharSistema();
+    desenharAmigos();
+  }));
+  if (grupo.tipo === 'especifico') desenharSistema();
+
+  janela.append(topo, sistema, lista, aviso, previa, formulario);
   janela.addEventListener('close', () => { clearTimeout(relogio); janela.remove(); });
   document.body.append(janela);
   janela.showModal();

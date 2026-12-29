@@ -2,18 +2,24 @@
 const CORES = 8; // no gráfico, cada pessoa tem uma cor fixa (--serie-1 a --serie-8)
 
 // Melhor série de cada exercício em cada dia finalizado. Para menores vão só as repetições.
-function marcasDosDias(registros, diasFinalizados, idade) {
+function marcasDosDias(registros, diasFinalizados, idade, emDuelo = []) {
   const marcas = [];
   for (const { id, dia, dados } of registros) {
-    if (!diasFinalizados.has(dia) || !/^[a-z0-9-]{1,80}$/.test(id)) continue;
+    if (!diasFinalizados.has(dia) && !emDuelo.includes(id)) continue;
+    if (!/^[a-z0-9-]{1,80}$/.test(id)) continue;
     let melhor = null;
+    let forte = { forca: 0, forca_carga: null, forca_reps: null };
+    let maxReps = 0;
     for (const s of dados.series ?? []) {
       const reps = Math.min(Math.round(paraNumero(s.reps)), 1000);
       if (!reps) continue;
       const carga = idade < 18 ? 0 : Math.round(Math.min(paraNumero(s.carga), 500) * 10) / 10;
+      const forca = forcaDaSerie(carga, reps);
+      if (forca > forte.forca) forte = { forca, forca_carga: carga, forca_reps: reps };
+      maxReps = Math.max(maxReps, reps);
       if (!melhor || carga > melhor.carga || (carga === melhor.carga && reps > melhor.reps)) melhor = { carga, reps };
     }
-    if (melhor) marcas.push({ exercicio: id, dia, ...melhor });
+    if (melhor) marcas.push({ exercicio: id, dia, ...melhor, ...forte, max_reps: maxReps, quando: dados.quando ?? null });
   }
   return marcas;
 }

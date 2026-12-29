@@ -183,6 +183,7 @@ function descansar(segundos, proximo) {
 
 // Depois de finalizar um exercício: descansa e abre o próximo que falta.
 async function seguirParaProximo() {
+  if (!aberto) { janela.close(); return; } // anotação do duelo, fora do treino
   const { treino: indice, posicao } = aberto;
   const itens = contexto.plano.treinos[indice].itens;
   const situacao = await situacaoDoTreino(contexto.plano.treinos[indice]);

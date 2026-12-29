@@ -10,11 +10,12 @@ function diaDoDesafio(g) {
 }
 
 function situacaoDoDesafio(g) {
+  const nome = g.tipo === 'especifico' || g.duelo ? 'Duelo' : 'Desafio';
   if (!g.desafio_dias) return 'Sem desafio';
-  if (!g.comecou_em) return `Desafio de ${g.desafio_dias} dias · ainda não começou`;
+  if (!g.comecou_em) return ` de ${g.desafio_dias} dias · ainda não começou`;
   const passados = diaDoDesafio(g);
-  if (passados > g.desafio_dias) return `Desafio de ${g.desafio_dias} dias encerrado`;
-  return `Desafio: dia ${Math.max(passados, 1)} de ${g.desafio_dias}`;
+  if (passados > g.desafio_dias) return ` de ${g.desafio_dias} dias encerrado`;
+  return `: dia ${Math.max(passados, 1)} de ${g.desafio_dias}`;
 }
 
 // Faz uma mudança no servidor e redesenha a tela.
@@ -60,12 +61,17 @@ async function cartoesDeGrupos(eu, amigos) {
   if (aberto) {
     const grupo = await chamar('ver_grupo', { g: aberto }, eu);
     if (grupo) {
+      await atualizarDuelos();
       await enviarTreinos();
-      return telaDoGrupo(grupo, eu, amigos, await chamar('ranking_do_grupo', { g: aberto }, eu));
+      const exercicios = await carregarBiblioteca();
+      const nomes = new Map(exercicios.map((e) => [e.id, e.nome]));
+      return telaDoGrupo(grupo, eu, amigos, await chamar('ranking_do_grupo', { g: aberto }, eu), (id) => nomes.get(id) ?? id);
     }
     history.replaceState(null, '');
   }
-  return listaDeGrupos(await chamar('meus_grupos', {}, eu));
+  const [lista, duelos] = await Promise.all([chamar('meus_grupos', {}, eu), chamar('meus_duelos', {}, eu)]);
+  const ids = new Set(duelos.map((d) => d.id));
+  return listaDeGrupos(lista.map((g) => ({ ...g, duelo: ids.has(g.id) })));
 }
 
 function fotoDoGrupo(foto) {
@@ -116,7 +122,7 @@ function listaDeGrupos(lista) {
   meus.forEach((g) => {
     const b = criar('button', '', 'treino grupo');
     b.type = 'button';
-    const icone = g.foto ? fotoDoGrupo(g.foto) : criar('span', g.sou_lider ? '👑' : '👥', 'letra');
+    const icone = g.foto ? fotoDoGrupo(g.foto) : criar('span', g.duelo ? '⚔️' : g.sou_lider ? '👑' : '👥', 'letra');
     b.append(icone, criar('strong', (g.foto && g.sou_lider ? '👑 ' : '') + g.nome),
       criar('span', `${g.pessoas} ${g.pessoas === 1 ? 'pessoa' : 'pessoas'} · ${situacaoDoDesafio(g)}`, 'suave'));
     b.addEventListener('click', () => abrirGrupo(g.id));
@@ -138,19 +144,32 @@ function formularioDeGrupo() {
   nome.autocomplete = 'off';
   rotuloNome.append(nome);
 
+  const rotuloTipo = criar('label', 'Tipo de grupo');
+  const tipo = document.createElement('select');
+  tipo.add(new Option('Geral (XP de todos os treinos)', 'geral'));
+  tipo.add(new Option('Específico (duelo de força)', 'especifico'));
+  rotuloTipo.append(tipo);
+
   const rotuloDesafio = criar('label', 'Desafio do grupo');
   const desafio = document.createElement('select');
-  DESAFIOS.forEach(([dias, texto]) => desafio.add(new Option(texto, dias)));
+  const duracoes = () => {
+    const duelo = tipo.value === 'especifico';
+    desafio.replaceChildren(...DESAFIOS.filter(([dias]) => !duelo || dias).map(([dias, texto]) => new Option(texto, dias)));
+    rotuloDesafio.firstChild.textContent = duelo ? 'Duração do duelo' : 'Desafio do grupo';
+  };
+  tipo.addEventListener('change', duracoes);
   rotuloDesafio.append(desafio);
+  duracoes();
 
   const criarBotao = criar('button', 'Criar grupo', 'principal');
-  formulario.append(rotuloNome, rotuloDesafio, criarBotao);
+  formulario.append(rotuloNome, rotuloTipo, rotuloDesafio, criarBotao);
   formulario.addEventListener('submit', (evento) => {
     evento.preventDefault();
     if (!nome.value.trim()) return nome.focus();
     criarBotao.disabled = true;
     mudarGrupo(async (eu) => {
-      const id = await chamar('criar_grupo', { nome_grupo: nome.value.trim(), dias: Number(desafio.value) }, eu);
+      const funcao = tipo.value === 'especifico' ? 'criar_duelo' : 'criar_grupo';
+      const id = await chamar(funcao, { nome_grupo: nome.value.trim(), dias: Number(desafio.value) }, eu);
       history.pushState({ grupo: id }, '');
     });
   });
@@ -182,7 +201,8 @@ function formularioDeCodigo() {
   return cartaoDe('Entrar com código', formulario);
 }
 
-function telaDoGrupo(grupo, eu, amigos, ranking) {
+function telaDoGrupo(grupo, eu, amigos, ranking, nomeDe) {
+  const duelo = grupo.tipo === 'especifico';
   const souLider = grupo.lider === eu.id;
   const dentro = grupo.membros.filter((m) => m.aceito);
   const convidados = grupo.membros.filter((m) => !m.aceito);
@@ -201,13 +221,21 @@ function telaDoGrupo(grupo, eu, amigos, ranking) {
 
   const topo = cartaoDe(grupo.nome, criar('p', situacaoDoDesafio(grupo), 'suave'), avisoNaTela());
   if (grupo.foto) topo.prepend(fotoDoGrupo(grupo.foto));
+  if (duelo) topo.append(avisoDoSistema(grupo, eu, nomeDe, desenharAmigos));
   if (souLider && grupo.desafio_dias && !grupo.comecou_em) {
-    topo.append(botaoDe('Começar desafio', () => {
-      if (confirm(`Começar agora o desafio de ${grupo.desafio_dias} dias?`)) mudarGrupo((a) => chamar('comecar_desafio', { g: grupo.id }, a));
-    }, 'principal'));
+    const faltam = duelo ? dentro.filter((m) => !m.exercicio) : [];
+    const comecar = botaoDe(duelo ? 'Começar duelo' : 'Começar desafio', () => {
+      const pergunta = duelo
+        ? `Começar o duelo de ${grupo.desafio_dias} dias? Depois disso os exercícios ficam travados.`
+        : `Começar agora o desafio de ${grupo.desafio_dias} dias?`;
+      if (confirm(pergunta)) mudarGrupo((a) => chamar('comecar_desafio', { g: grupo.id }, a));
+    }, 'principal');
+    comecar.disabled = faltam.length > 0;
+    topo.append(comecar);
+    if (faltam.length) topo.append(criar('p', `Falta escolher: ${faltam.map((m) => m.nome).join(', ')}.`, 'suave'));
   }
 
-  topo.append(botaoDe('💬 Abrir chat', () => abrirChat(grupo, eu), 'principal'),
+  topo.append(botaoDe('💬 Abrir chat', () => abrirChat(grupo, eu, nomeDe), 'principal'),
     botaoDe('📈 Progresso do grupo', () => abrirProgressoDoGrupo(grupo), 'largo'), botaoDeAvisos());
 
   // Ranking: maior XP primeiro (empate: mais dias). O servidor já manda nessa ordem.
@@ -224,13 +252,19 @@ function telaDoGrupo(grupo, eu, amigos, ranking) {
     if (maisDias && r.dias === maisDias) quem.append(criar('small', '🔥 Mais constante', 'patente'));
     return l;
   }).filter(Boolean);
-  if (grupo.comecou_em) {
+  if (grupo.comecou_em && duelo) {
+    topo.append(botaoDe('🏆 Ver pódios do duelo', () => abrirPodiosDoDuelo(grupo), 'principal'));
+  } else if (grupo.comecou_em) {
     const encerrado = diaDoDesafio(grupo) > grupo.desafio_dias;
     topo.append(botaoDe(encerrado ? '🏆 Ver resultado do desafio' : '🏆 Ver pódio parcial',
       () => abrirPodio(grupo, ranking, encerrado), encerrado ? 'principal' : 'largo'));
   }
 
-  const pessoas = cartaoDe(`Ranking (${dentro.length})`,
+  const pessoas = duelo ? cartaoDe(`Participantes (${dentro.length})`,
+    ...dentro.map((p) => linha(p, p.exercicio ? `⚔️ ${nomeDe(p.exercicio)}` : 'Ainda não escolheu')),
+    ...convidados.map((p) => linha(p, 'Convite enviado', souLider
+      ? botaoDe('Cancelar', () => mudarGrupo((a) => chamar('remover_membro', { g: grupo.id, outro: p.id }, a)))
+      : null))) : cartaoDe(`Ranking (${dentro.length})`,
     criar('p', grupo.comecou_em ? 'Conta os treinos finalizados no desafio, depois de cada um entrar.' : 'Conta os treinos finalizados depois que cada pessoa entrou.', 'suave'),
     ...colocados,
     ...convidados.map((p) => linha(p, 'Convite enviado', souLider

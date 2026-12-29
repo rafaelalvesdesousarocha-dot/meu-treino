@@ -108,6 +108,8 @@ async function montarRegistro(item) {
   const aviso = criar('p', '', 'suave');
   aviso.setAttribute('role', 'status');
   const gravar = async () => {
+    // Hora da primeira série: no duelo só vale o que foi feito depois de começar.
+    if (!dados.quando && dados.series?.some((s) => s.reps)) dados.quando = new Date().toISOString();
     try {
       await salvarRegistro(item.id, dia, dados);
       return true;
@@ -118,7 +120,7 @@ async function montarRegistro(item) {
   };
 
   const fim = () => [criar('p', '✓ Exercício concluído', 'concluido'),
-    botaoDe('Ir para o próximo exercício', seguirParaProximo, 'largo')];
+    botaoDe(item.avulso ? 'Fechar' : 'Ir para o próximo exercício', seguirParaProximo, 'largo')];
 
   // Cardio: só os minutos e o botão de finalizar.
   if (item.minutos) {
