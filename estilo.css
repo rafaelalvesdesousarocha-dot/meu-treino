@@ -342,3 +342,8 @@ dialog.cheia::backdrop { background: rgb(0 0 0 / .82); }
 .foto-amigo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 10px; }
 form.perfil label { text-align: left; }
 button:disabled { opacity: .6; }
+.pessoa { display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--borda); }
+.pessoa .foto-amigo, .pessoa .sem-foto { width: 48px; height: 48px; margin: 0; font-size: 1.4rem; }
+.pessoa strong, .pessoa span { display: block; overflow-wrap: anywhere; line-height: 1.3; }
+.pessoa .acoes { display: flex; flex-direction: column; gap: 6px; }
+.pessoa .acoes button { width: auto; margin: 0; }

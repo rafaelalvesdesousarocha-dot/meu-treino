@@ -133,8 +133,10 @@ async function desenharAmigos() {
         criar('p', 'Peso, IMC, desconfortos e fotos de progresso continuam só no seu celular.', 'suave')));
     }
     const [perfil] = await pedir(`/rest/v1/perfis?id=eq.${eu.id}&select=usuario,nome,foto`, { token: eu.token });
-    if (perfil) mostrar(cartaoDoPerfil(perfil), cartao(criar('h2', 'Amigos e grupos'),
-      criar('p', 'Sua conta está pronta. Adicionar amigos chega na próxima etapa.', 'suave')));
+    if (perfil) {
+      const lista = await pedir('/rest/v1/rpc/minhas_amizades', { metodo: 'POST', corpo: {}, token: eu.token });
+      mostrar(cartaoDoPerfil(perfil), ...cartoesDeAmigos(perfil, lista));
+    }
     else mostrar(formularioDePerfil(null, eu));
   } catch (e) {
     console.error(e);
@@ -234,7 +236,130 @@ function formularioDePerfil(perfil, eu) {
   return c;
 }
 
+// ---------- Amigos ----------
+// Link de convite: ...?amigo=nome. Fica guardado até a pessoa entrar e confirmar.
+function guardarConvite() {
+  const nome = new URLSearchParams(location.search).get('amigo');
+  if (!nome) return;
+  if (/^[a-z0-9_]{3,20}$/.test(nome)) localStorage.setItem('convite', nome);
+  history.replaceState(null, '', location.pathname + '#amigos');
+  mostrarTela();
+}
+
+const RESPOSTAS = {
+  enviado: 'Pedido enviado!',
+  aceita: 'Pronto, vocês agora são amigos!',
+  repetido: 'Vocês já são amigos ou o pedido já foi enviado.',
+  voce: 'Esse é o seu próprio nome de usuário.',
+  nao_existe: 'Não achei ninguém com esse nome de usuário.',
+  sem_perfil: 'Crie seu perfil antes.'
+};
+let avisoDeAmigos = '';
+
+// Faz uma mudança no servidor e redesenha a tela.
+async function mudarAmizade(acao) {
+  try {
+    const eu = await acesso();
+    if (eu) await acao(eu);
+  } catch (e) {
+    console.error(e);
+    avisoDeAmigos = 'Não consegui agora. Confira a internet e tente de novo.';
+  }
+  await desenharAmigos();
+}
+const chamar = (funcao, corpo, eu) => pedir(`/rest/v1/rpc/${funcao}`, { metodo: 'POST', corpo, token: eu.token });
+const pedirAmizade = (nome) => mudarAmizade(async (eu) => {
+  avisoDeAmigos = RESPOSTAS[await chamar('pedir_amizade', { nome_usuario: nome }, eu)] ?? '';
+});
+const desfazer = (outro) => mudarAmizade(async (eu) => {
+  avisoDeAmigos = '';
+  await pedir(`/rest/v1/amizades?or=(and(de.eq.${eu.id},para.eq.${outro}),and(de.eq.${outro},para.eq.${eu.id}))`,
+    { metodo: 'DELETE', token: eu.token });
+});
+
+function cartoesDeAmigos(perfil, lista) {
+  const cartoes = [];
+  const caixa = (titulo, ...filhos) => {
+    const c = criar('div', '', 'cartao');
+    c.append(criar('h2', titulo), ...filhos);
+    cartoes.push(c);
+    return c;
+  };
+  const linha = (pessoa, ...botoes) => {
+    const l = criar('div', '', 'pessoa');
+    const quem = criar('div');
+    quem.append(criar('strong', pessoa.nome ?? `@${pessoa.usuario}`),
+      criar('span', pessoa.nome ? `@${pessoa.usuario}` : 'Esperando resposta', 'suave'));
+    const acoes = criar('div', '', 'acoes');
+    acoes.append(...botoes);
+    l.append(retrato(pessoa.foto), quem, acoes);
+    return l;
+  };
+  const da = (situacao) => lista.filter((p) => p.situacao === situacao);
+
+  const convite = localStorage.getItem('convite');
+  if (convite && convite !== perfil.usuario) {
+    const esquecer = () => localStorage.removeItem('convite');
+    caixa('Convite', criar('p', `Adicionar @${convite} como amigo?`),
+      botaoDe('Adicionar', () => { esquecer(); pedirAmizade(convite); }, 'principal'),
+      botaoDe('Agora não', () => { esquecer(); desenharAmigos(); }, 'largo'));
+  }
+
+  const recebidos = da('recebido');
+  if (recebidos.length) {
+    caixa(`Pedidos (${recebidos.length})`, ...recebidos.map((p) => linha(p,
+      botaoDe('Aceitar', () => mudarAmizade((eu) => { avisoDeAmigos = ''; return chamar('aceitar_amizade', { outro: p.id }, eu); }), 'principal'),
+      botaoDe('Recusar', () => desfazer(p.id)))));
+  }
+
+  const entrada = document.createElement('input');
+  entrada.placeholder = 'nome de usuário';
+  entrada.maxLength = 21;
+  entrada.autocomplete = 'off';
+  entrada.autocapitalize = 'none';
+  entrada.setAttribute('aria-label', 'Nome de usuário do amigo');
+  const aviso = criar('p', avisoDeAmigos, 'aviso');
+  aviso.hidden = !avisoDeAmigos;
+  aviso.setAttribute('role', 'status');
+  avisoDeAmigos = '';
+  const formulario = criar('form');
+  formulario.append(entrada, criar('button', 'Adicionar', 'principal'));
+  formulario.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const nome = entrada.value.trim().toLowerCase().replace(/^@/, '');
+    if (nome) pedirAmizade(nome);
+  });
+  const compartilhar = botaoDe('Enviar meu link de amigo', async () => {
+    const link = `${location.origin}${location.pathname}?amigo=${perfil.usuario}`;
+    try {
+      if (navigator.share) await navigator.share({ title: 'Meu Treino', text: 'Me adiciona no Meu Treino:', url: link });
+      else {
+        await navigator.clipboard.writeText(link);
+        aviso.textContent = 'Link copiado!';
+        aviso.hidden = false;
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') { aviso.textContent = link; aviso.hidden = false; }
+    }
+  }, 'largo');
+  caixa('Adicionar amigo', formulario, compartilhar, aviso);
+
+  const amigos = da('amigo');
+  caixa(`Meus amigos (${amigos.length})`, ...(amigos.length
+    ? amigos.map((p) => linha(p, botaoDe('Remover', () => {
+      if (confirm(`Remover ${p.nome} dos seus amigos?`)) desfazer(p.id);
+    })))
+    : [criar('p', 'Você ainda não adicionou ninguém.', 'suave')]));
+
+  const enviados = da('enviado');
+  if (enviados.length) caixa('Pedidos enviados', ...enviados.map((p) => linha(p, botaoDe('Cancelar', () => desfazer(p.id)))));
+  return cartoes;
+}
+
 addEventListener('hashchange', desenharAmigos);
+// quem volta ao app vÃª pedidos novos
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.activeElement?.matches('input')) desenharAmigos(); });
 addEventListener('online', desenharAmigos);
 // eu.js e treino.js (que têm funções usadas aqui) já foram carregados.
+guardarConvite();
 concluirLogin().then(desenharAmigos);
