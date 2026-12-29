@@ -378,3 +378,18 @@ dialog.chat .aviso { margin: 0 12px 8px; }
 .pessoa progress { width: 100%; margin-top: 4px; }
 .pessoa small { display: block; }
 button.treino.grupo .foto-amigo { grid-row: 1 / 3; width: 56px; height: 56px; margin: 0; border-radius: 18px; }
+:root { --serie-1: #257de0; --serie-2: #f47230; --serie-3: #00b894; --serie-4: #f2a600; --serie-5: #ee7fac; --serie-6: #008a17; --serie-7: #6a4ce2; --serie-8: #ec4647; }
+:root[data-tema="escuro"] { --serie-1: #338ced; --serie-2: #e76624; --serie-3: #00a888; --serie-4: #d28e05; --serie-5: #e24d8b; --serie-6: #0aac23; --serie-7: #9887ef; --serie-8: #eb6263; }
+.progresso-conteudo { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.legenda button { min-height: 36px; padding: 0 12px; display: flex; align-items: center; gap: 6px; }
+.legenda button::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--cor); }
+.legenda button[data-ligado="false"] { opacity: .45; text-decoration: line-through; }
+.grafico.comparado .linha-de { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.grafico.comparado .ponto-de { stroke: var(--cartao); stroke-width: 2; }
+.lado-a-lado { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; align-items: flex-start; }
+.resumo-pessoa { flex: 0 0 78%; scroll-snap-align: start; text-align: center; }
+.resumo-pessoa .foto-amigo, .resumo-pessoa .sem-foto { width: 72px; height: 72px; margin: 0 auto 8px; font-size: 2rem; }
+.marca-item { display: flex; justify-content: space-between; gap: 10px; text-align: left; font-size: .9rem; }
+.marca-item strong { white-space: nowrap; }
+.progresso .leitura { font-size: .9rem; }
