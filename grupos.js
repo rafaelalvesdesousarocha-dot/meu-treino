@@ -63,6 +63,25 @@ async function cartoesDeGrupos(eu, amigos) {
   return listaDeGrupos(await chamar('meus_grupos', {}, eu));
 }
 
+function fotoDoGrupo(foto) {
+  const img = criar('img', '', 'foto-amigo');
+  img.src = foto;
+  img.alt = 'Foto do grupo';
+  return img;
+}
+
+// Só o líder muda. A foto é cortada em quadrado e reduzida.
+const trocarFotoDoGrupo = (grupo, camera) => pedirFoto(camera, async (arquivo) => {
+  const reduzida = await reduzirFoto(arquivo, 256, true);
+  const nova = await new Promise((ok, erro) => {
+    const leitor = new FileReader();
+    leitor.onload = () => ok(leitor.result);
+    leitor.onerror = erro;
+    leitor.readAsDataURL(reduzida);
+  });
+  await mudarGrupo((eu) => chamar('mudar_foto_grupo', { g: grupo.id, nova }, eu));
+});
+
 function listaDeGrupos(lista) {
   const cartoes = [];
   const convite = localStorage.getItem('conviteGrupo');
@@ -92,7 +111,8 @@ function listaDeGrupos(lista) {
   meus.forEach((g) => {
     const b = criar('button', '', 'treino grupo');
     b.type = 'button';
-    b.append(criar('span', g.sou_lider ? '👑' : '👥', 'letra'), criar('strong', g.nome),
+    const icone = g.foto ? fotoDoGrupo(g.foto) : criar('span', g.sou_lider ? '👑' : '👥', 'letra');
+    b.append(icone, criar('strong', (g.foto && g.sou_lider ? '👑 ' : '') + g.nome),
       criar('span', `${g.pessoas} ${g.pessoas === 1 ? 'pessoa' : 'pessoas'} · ${situacaoDoDesafio(g)}`, 'suave'));
     b.addEventListener('click', () => abrirGrupo(g.id));
     grupos.append(b);
@@ -175,6 +195,7 @@ function telaDoGrupo(grupo, eu, amigos, ranking) {
   };
 
   const topo = cartaoDe(grupo.nome, criar('p', situacaoDoDesafio(grupo), 'suave'), avisoNaTela());
+  if (grupo.foto) topo.prepend(fotoDoGrupo(grupo.foto));
   if (souLider && grupo.desafio_dias && !grupo.comecou_em) {
     topo.append(botaoDe('Começar desafio', () => {
       if (confirm(`Começar agora o desafio de ${grupo.desafio_dias} dias?`)) mudarGrupo((a) => chamar('comecar_desafio', { g: grupo.id }, a));
@@ -198,7 +219,7 @@ function telaDoGrupo(grupo, eu, amigos, ranking) {
     return l;
   }).filter(Boolean);
   const pessoas = cartaoDe(`Ranking (${dentro.length})`,
-    criar('p', grupo.comecou_em ? 'Conta os treinos do desafio.' : 'Conta os treinos desde que cada pessoa entrou.', 'suave'),
+    criar('p', grupo.comecou_em ? 'Conta os treinos finalizados no desafio, depois de cada um entrar.' : 'Conta os treinos finalizados depois que cada pessoa entrou.', 'suave'),
     ...colocados,
     ...convidados.map((p) => linha(p, 'Convite enviado', souLider
       ? botaoDe('Cancelar', () => mudarGrupo((a) => chamar('remover_membro', { g: grupo.id, outro: p.id }, a)))
@@ -236,6 +257,12 @@ function telaDoGrupo(grupo, eu, amigos, ranking) {
       botaoDe('Remover', () => {
         if (confirm(`Remover ${p.nome} do grupo?`)) mudarGrupo((a) => chamar('remover_membro', { g: grupo.id, outro: p.id }, a));
       }))));
+  }
+  if (souLider) {
+    const botoes = criar('div', '', 'opcoes');
+    botoes.append(botaoDe('📷 Tirar foto', () => trocarFotoDoGrupo(grupo, 'environment')),
+      botaoDe('🖼️ Galeria', () => trocarFotoDoGrupo(grupo, null)));
+    config.append(criar('h3', 'Foto do grupo'), botoes);
   }
   config.append(botaoDe('Sair do grupo', () => {
     const resto = !souLider ? '' : dentro.length > 1 ? ' A liderança passa para o membro mais antigo.' : ' Como você é a única pessoa, o grupo será apagado.';

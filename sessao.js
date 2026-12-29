@@ -80,7 +80,10 @@ async function finalizarTreino(indice) {
   const faltam = treino.itens.length - feitos;
   if (faltam && !confirm(`Faltam ${faltam} exercício(s). Finalizar o treino mesmo assim?`)) return;
   try {
-    await salvarItem(chaveSessao(indice), { letra: treino.letra, feitos, total: treino.itens.length, series });
+    // Guarda a hora da primeira finalização: nos grupos só conta o que foi feito depois de entrar.
+    const anterior = await lerItem(chaveSessao(indice));
+    const quando = anterior ? anterior.quando : new Date().toISOString();
+    await salvarItem(chaveSessao(indice), { letra: treino.letra, feitos, total: treino.itens.length, series, quando });
   } catch (e) {
     alert('Não foi possível salvar o treino.');
     return;

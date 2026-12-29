@@ -44,13 +44,17 @@ async function enviarTreinos() {
     const eu = await acesso();
     if (!eu) return;
     const limite = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
-    const finalizados = new Set((await lerTudo())
-      .map(([chave]) => String(chave))
-      .filter((chave) => chave.startsWith('sessao:'))
-      .map((chave) => chave.split(':')[1])
-      .filter((dia) => dia >= limite));
+    const horas = new Map(); // dia -> hora do último treino finalizado nele
+    const finalizados = new Set();
+    for (const [chave, sessao] of await lerTudo()) {
+      const [tipo, dia] = String(chave).split(':');
+      if (tipo !== 'sessao' || dia < limite) continue;
+      finalizados.add(dia);
+      if (sessao.quando && !(horas.get(dia) > sessao.quando)) horas.set(dia, sessao.quando);
+    }
     if (!finalizados.size) return;
-    const dias = resumoDosDias(await lerRegistros(), finalizados, perfil.idade);
+    const dias = resumoDosDias(await lerRegistros(), finalizados, perfil.idade)
+      .map((d) => ({ ...d, quando: horas.get(d.dia) ?? null }));
     if (dias.length) await chamar('enviar_dias', { dias }, eu);
   } catch (e) {
     console.error(e); // quem ainda não criou o perfil também cai aqui
