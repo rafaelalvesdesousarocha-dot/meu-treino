@@ -307,7 +307,7 @@ function desenharEditor() {
     if (!e) return;
     const { series, cardio } = volume(perfil);
     mudarPlano((t) => t.itens.push(e.g === 'cardio'
-      ? { id: e.id, minutos: cardio }
+      ? { id: e.id, minutos: cardio || 10 }
       : { id: e.id, series, ...prescricao(perfil, e) }));
   });
 
@@ -326,6 +326,7 @@ document.getElementById('botao-refazer-ficha').addEventListener('click', async (
   if (!confirm('Montar os treinos de novo a partir das suas respostas? Suas trocas, edições e o treino personalizado serão desfeitos. As cargas anotadas continuam guardadas.')) return;
   await atualizarTreinos(perfilAtual, true);
   location.hash = 'inicio';
+  if (conta.ler()) montarComIA(true);
 });
 
 // App reaberto em outro dia sem fechar: atualiza as missões e o lembrete.

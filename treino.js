@@ -65,7 +65,9 @@ function prescricao(perfil, exercicio) {
     saude: { reps: '10 a 15', descanso: 60 }
   };
   if (EM_SEGUNDOS.includes(exercicio.id)) return { reps: '20 a 40 segundos', descanso: 60 };
-  return tabela[perfil.objetivo];
+  const { reps, descanso } = tabela[perfil.objetivo];
+  return { reps, descanso: perfil.descanso === 'curto' ? Math.round(descanso * 0.7 / 15) * 15
+    : perfil.descanso === 'longo' ? descanso + 30 : descanso };
 }
 
 // Volume conforme o tempo livre. Rotina corrida tira 15 minutos da conta.
@@ -73,7 +75,9 @@ function volume(perfil) {
   const tempo = Math.max(30, perfil.minutos - (perfil.rotina === 'corrida' ? 15 : 0));
   const cardio = (tempo <= 30 ? 5 : tempo <= 45 ? 8 : tempo <= 60 ? 12 : 15)
     + (perfil.objetivo === 'emagrecer' ? 5 : 0);
-  return { vagas: tempo <= 30 ? 5 : 6, series: tempo <= 30 ? 2 : 3, cardio };
+  const ajuste = { nao: 0, pouco: Math.round(cardio / 2), muito: cardio + 10 };
+  return { vagas: tempo <= 30 ? 5 : 6, series: Number(perfil.series) || (tempo <= 30 ? 2 : 3),
+    cardio: ajuste[perfil.cardio] ?? cardio };
 }
 
 // Um exercício é permitido se não exige uma articulação incômoda e não foi marcado.
@@ -90,9 +94,35 @@ function candidatosDoGrupo(perfil, porId, grupo) {
     return { e: porId.get(id), movimento };
   }).filter(({ e }) => e && e.status !== 'a_confirmar' && permitido(perfil, e)
     && !(cuidado && TECNICOS.includes(e.id)));
-  if (cuidado) return lista;
-  return [...lista.filter((c) => PRIMEIRO_PARA_EXPERIENTES.includes(c.e.id)),
-    ...lista.filter((c) => !PRIMEIRO_PARA_EXPERIENTES.includes(c.e.id))];
+  // Favoritos que não estão na lista de preferência também entram.
+  const favoritos = perfil.favoritos ?? [];
+  for (const id of favoritos) {
+    const e = porId.get(id);
+    if (e && e.g === grupo && !lista.some((c) => c.e === e) && permitido(perfil, e) && !(cuidado && ehTecnico(e))) {
+      lista.push({ e, movimento: e.padrao });
+    }
+  }
+  // Primeiro os favoritos; depois o tipo de equipamento preferido; depois a ordem normal.
+  const peso = ({ e }) => (favoritos.includes(e.id) ? 0 : 8)
+    + (!perfil.equipamento || (perfil.equipamento === 'livres') === pesoLivre(e) ? 0 : 4)
+    + (!cuidado && PRIMEIRO_PARA_EXPERIENTES.includes(e.id) ? 0 : 1);
+  return lista.sort((a, b) => peso(a) - peso(b));
+}
+
+const pesoLivre = (e) => /halter|barra|anilha|kettlebell/i.test(e.eq) && !/smith|m[aá]quina|polia/i.test(e.eq);
+
+// Músculos prioritários ganham uma vaga a mais nos dias em que já aparecem.
+function comPrioridade(perfil, texto, vagas) {
+  const todos = texto.split(' ');
+  const grupos = todos.slice(0, vagas);
+  const prioridades = [perfil.prioridade, perfil.prioridade2].filter(Boolean);
+  const quantos = (g) => grupos.filter((x) => x === g).length;
+  for (const p of prioridades) {
+    if (!todos.includes(p)) continue;
+    const cede = grupos.filter((g) => !prioridades.includes(g) && quantos(g) > 1).sort((a, b) => quantos(b) - quantos(a))[0];
+    if (cede) grupos[grupos.lastIndexOf(cede)] = p;
+  }
+  return grupos;
 }
 
 // Padrões de movimento próximos; vem da biblioteca (dados/exercicios.json).
@@ -134,7 +164,7 @@ function gerarPlano(perfil, exercicios) {
   const candidatos = (grupo) => candidatosDoGrupo(perfil, porId, grupo);
 
   const treinos = DIVISOES[perfil.divisao].map(([titulo, texto], indice) => {
-    const grupos = texto.split(' ').slice(0, vagas);
+    const grupos = comPrioridade(perfil, texto, vagas);
     const escolhidos = [];
     const movimentos = new Set();
 
@@ -165,8 +195,9 @@ function gerarPlano(perfil, exercicios) {
 
     const itens = escolhidos.map((e) => ({ id: e.id, series, ...prescricao(perfil, e) }));
     const aerobicos = candidatos('cardio');
-    if (aerobicos.length) {
-      itens.push({ id: aerobicos[indice % aerobicos.length].e.id, minutos: cardio });
+    if (aerobicos.length && cardio) {
+      const preferido = aerobicos.find((c) => c.e.id === perfil.aparelho);
+      itens.push({ id: (preferido ?? aerobicos[indice % aerobicos.length]).e.id, minutos: cardio });
     }
     return {
       letra: 'ABCDE'[indice],
@@ -215,6 +246,7 @@ function mostrarPlano(plano, perfil, exercicios) {
   if (!plano.personalizado && (perfil.desconfortos.length || perfil.evitar.length || perfil.detalhes)) {
     avisos.push('Os treinos evitam o que você marcou. Dor que persiste precisa ser avaliada por um profissional de saúde.');
   }
+  if (plano.ia && plano.resumo) avisos.push('✨ IA: ' + plano.resumo);
   document.getElementById('avisos-treino').replaceChildren(...avisos.map((t) => criar('p', t, 'suave')));
 
   contexto = { plano, perfil, exercicios };

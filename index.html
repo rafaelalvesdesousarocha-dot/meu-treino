@@ -33,6 +33,8 @@
       <div id="lembrete-foto"></div>
       <div id="modo-troca" hidden></div>
       <h2>Seus treinos</h2>
+      <button type="button" id="botao-ia" class="largo">✨ Montar com a IA</button>
+      <p id="ia-aviso" class="suave" role="status" hidden></p>
       <div id="avisos-treino"></div>
       <div id="lista-treinos"></div>
     </section>
@@ -112,7 +114,7 @@
       <div class="cartao">
         <h2>Sobre o app</h2>
         <p id="estado-offline">Verificando…</p>
-        <p class="suave">Versão: etapa 24</p>
+        <p class="suave">Versão: etapa 25</p>
         <p class="suave"><a href="privacidade.html">Política de privacidade</a></p>
         <p class="suave">Ilustrações: <a href="https://repdb.co" target="_blank" rel="noopener">Exercise data by RepDB (repdb.co)</a></p>
       </div>
@@ -163,7 +165,8 @@
         <label>Há quanto tempo treina
           <select name="experiencia" required>
             <option value="">Escolha</option>
-            <option value="iniciante">Menos de 6 meses</option>
+            <option value="zero">Menos de 3 meses</option>
+            <option value="iniciante">De 3 a 6 meses</option>
             <option value="intermediario">De 6 meses a 2 anos</option>
             <option value="avancado">Mais de 2 anos</option>
           </select>
@@ -192,6 +195,25 @@
             <option value="tranquila">Tranquila</option>
           </select>
         </label>
+        <label>Quantas horas você dorme por noite?
+          <select name="sono">
+            <option value="">Prefiro não dizer</option>
+            <option value="pouco">Menos de 6 horas</option>
+            <option value="ok">De 6 a 8 horas</option>
+            <option value="bom">8 horas ou mais</option>
+          </select>
+        </label>
+        <label>Faz outro esporte?
+          <select name="esporte">
+            <option value="">Não</option>
+            <option value="corrida">Corrida</option>
+            <option value="futebol">Futebol ou outro jogo com bola</option>
+            <option value="luta">Luta</option>
+            <option value="natacao">Natação</option>
+            <option value="bike">Bicicleta</option>
+            <option value="outro">Outro</option>
+          </select>
+        </label>
         <label>Divisão do treino
           <select name="divisao" required>
             <option value="">Escolha</option>
@@ -201,6 +223,85 @@
             <option value="ABCDE">ABCDE (5 treinos)</option>
           </select>
         </label>
+      </div>
+
+      <div class="passo cartao" hidden>
+        <h2>Seu jeito de treinar</h2>
+        <p class="suave">Tudo aqui é opcional.</p>
+        <label>Quer priorizar algum músculo?
+          <select name="prioridade">
+            <option value="">Nenhum</option>
+            <option value="peito">Peito</option>
+            <option value="costas">Costas</option>
+            <option value="ombros">Ombros</option>
+            <option value="biceps">Bíceps</option>
+            <option value="triceps">Tríceps</option>
+            <option value="quadriceps">Frente da coxa</option>
+            <option value="posterior">Posterior da coxa</option>
+            <option value="gluteos">Glúteos</option>
+            <option value="abdomen">Abdômen</option>
+            <option value="panturrilha">Panturrilha</option>
+          </select>
+        </label>
+        <label>Um segundo músculo?
+          <select name="prioridade2">
+            <option value="">Nenhum</option>
+            <option value="peito">Peito</option>
+            <option value="costas">Costas</option>
+            <option value="ombros">Ombros</option>
+            <option value="biceps">Bíceps</option>
+            <option value="triceps">Tríceps</option>
+            <option value="quadriceps">Frente da coxa</option>
+            <option value="posterior">Posterior da coxa</option>
+            <option value="gluteos">Glúteos</option>
+            <option value="abdomen">Abdômen</option>
+            <option value="panturrilha">Panturrilha</option>
+          </select>
+        </label>
+        <label>O que você prefere usar?
+          <select name="equipamento">
+            <option value="">Tanto faz</option>
+            <option value="maquinas">Máquinas e polias</option>
+            <option value="livres">Halteres e barras</option>
+          </select>
+        </label>
+        <label>Séries por exercício
+          <select name="series">
+            <option value="">O app decide</option>
+            <option value="2">2 séries</option>
+            <option value="3">3 séries</option>
+            <option value="4">4 séries</option>
+          </select>
+        </label>
+        <label>Descanso entre as séries
+          <select name="descanso">
+            <option value="">O app decide</option>
+            <option value="curto">Curto (treino mais rápido)</option>
+            <option value="longo">Longo (mais força)</option>
+          </select>
+        </label>
+        <label>Quanto cardio no fim do treino?
+          <select name="cardio">
+            <option value="">O app decide</option>
+            <option value="nao">Nenhum</option>
+            <option value="pouco">Pouco</option>
+            <option value="muito">Bastante</option>
+          </select>
+        </label>
+        <label>Aparelho de cardio preferido
+          <select name="aparelho">
+            <option value="">Tanto faz</option>
+            <option value="esteira">Esteira</option>
+            <option value="bicicleta">Bicicleta</option>
+            <option value="eliptico">Elíptico</option>
+            <option value="escada">Escada</option>
+            <option value="remo">Remo</option>
+          </select>
+        </label>
+        <details>
+          <summary>Tem exercício que você não abre mão?</summary>
+          <div id="lista-favoritos"></div>
+        </details>
       </div>
 
       <div class="passo cartao" hidden>
@@ -274,5 +375,6 @@
   <script src="questionario.js"></script>
   <script src="backup.js"></script>
   <script src="montador.js"></script>
+  <script src="ia.js"></script>
 </body>
 </html>

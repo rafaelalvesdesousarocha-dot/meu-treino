@@ -28,15 +28,15 @@ function montarDesconfortos() {
   }
 }
 
-async function montarExercicios() {
-  const destino = document.getElementById('lista-exercicios');
+async function montarExercicios(idDaLista = 'lista-exercicios', nome = 'evitar') {
+  const destino = document.getElementById(idDaLista);
   const exercicios = await carregarBiblioteca();
   for (const [grupo, titulo] of Object.entries(GRUPOS)) {
     const doGrupo = exercicios.filter((e) => e.g === grupo && !e.soBanco);
     if (!doGrupo.length) continue;
     const cabecalho = document.createElement('h3');
     cabecalho.textContent = titulo;
-    destino.append(cabecalho, ...doGrupo.map((e) => criarCaixa('evitar', e.id, e.nome)));
+    destino.append(cabecalho, ...doGrupo.map((e) => criarCaixa(nome, e.id, e.nome)));
   }
 }
 
@@ -77,7 +77,18 @@ function lerFormulario() {
     peso: numero(dados.get('peso')),
     altura: emCentimetros(dados.get('altura')),
     objetivo: dados.get('objetivo'),
-    experiencia: dados.get('experiencia'),
+    // "zero" (menos de 3 meses) conta como iniciante; "comecando" guarda a diferença.
+    experiencia: dados.get('experiencia') === 'zero' ? 'iniciante' : dados.get('experiencia'),
+    comecando: dados.get('experiencia') === 'zero',
+    sono: dados.get('sono'),
+    esporte: dados.get('esporte'),
+    prioridade2: dados.get('prioridade2'),
+    equipamento: dados.get('equipamento'),
+    series: dados.get('series'),
+    descanso: dados.get('descanso'),
+    cardio: dados.get('cardio'),
+    aparelho: dados.get('aparelho'),
+    favoritos: dados.getAll('favoritos'),
     dias: Number(dados.get('dias')),
     minutos: Number(dados.get('minutos')),
     rotina: dados.get('rotina'),
@@ -85,6 +96,7 @@ function lerFormulario() {
     desconfortos: dados.getAll('desconfortos'),
     evitar: dados.getAll('evitar'),
     detalhes: dados.get('detalhes').trim(),
+    prioridade: dados.get('prioridade'),
     atualizadoEm: new Date().toISOString()
   };
 }
@@ -97,6 +109,8 @@ function preencherFormulario(perfil) {
     if (campo.type === 'checkbox') campo.checked = perfil[campo.name].includes(campo.value);
     else campo.value = perfil[campo.name];
   }
+  // Quem respondeu antes de existir "menos de 3 meses" escolhe de novo.
+  if (perfil.experiencia === 'iniciante') formulario.elements.experiencia.value = perfil.comecando === undefined ? '' : perfil.comecando ? 'zero' : 'iniciante';
 }
 
 function abrirQuestionario() {
@@ -121,7 +135,10 @@ formulario.addEventListener('submit', async (evento) => {
   const perfil = lerFormulario();
   // Os treinos só são montados de novo se mudar algo que afeta o treino.
   const afeta = (p) => JSON.stringify([p.objetivo, p.experiencia, p.minutos, p.rotina, p.divisao,
-    [...p.desconfortos].sort(), [...p.evitar].sort(), p.idade < 18]);
+    [...p.desconfortos].sort(), [...p.evitar].sort(), p.idade < 18,
+    p.prioridade ?? '', p.detalhes ?? '',
+    ...['prioridade2', 'equipamento', 'series', 'descanso', 'cardio', 'aparelho', 'sono', 'esporte'].map((c) => p[c] ?? ''),
+    [...(p.favoritos ?? [])].sort()]);
   const refazer = !perfilAtual || afeta(perfil) !== afeta(perfilAtual);
   if (perfilAtual && refazer
     && !confirm('Essa mudança monta seus treinos de novo e desfaz trocas, edições e o treino personalizado. Continuar?')) return;
@@ -137,6 +154,7 @@ formulario.addEventListener('submit', async (evento) => {
   mostrarPerfil(perfil);
   await atualizarTreinos(perfil, refazer);
   fecharQuestionario();
+  if (refazer && conta.ler()) montarComIA(true);
 });
 // Limpa os avisos de erro assim que a pessoa corrige o campo.
 formulario.addEventListener('input', (e) => e.target.setCustomValidity?.(''));
@@ -164,11 +182,13 @@ function mostrarPerfil(perfil) {
     ['Peso', `${String(perfil.peso).replace('.', ',')} kg`],
     ['Altura', `${perfil.altura} cm`],
     ['Objetivo', rotulo('objetivo')],
-    ['Tempo de treino', rotulo('experiencia')],
+    ['Tempo de treino', perfil.experiencia !== 'iniciante' ? rotulo('experiencia')
+      : perfil.comecando === undefined ? 'Menos de 6 meses' : perfil.comecando ? 'Menos de 3 meses' : 'De 3 a 6 meses'],
     ['Dias por semana', String(perfil.dias)],
     ['Tempo por treino', rotulo('minutos')],
     ['Rotina', rotulo('rotina')],
     ['Divisão', perfil.divisao],
+    ['Prioridade', [perfil.prioridade, perfil.prioridade2].map((p) => GRUPOS[p]).filter(Boolean).join(' e ') || 'Nenhuma'],
     ['Desconfortos', perfil.desconfortos.map((d) => ARTICULACOES[d]).join(', ') || 'Nenhum']
   ];
   document.getElementById('resumo').replaceChildren(...linhas.flatMap(([nome, valor]) => {
@@ -184,6 +204,7 @@ async function iniciar() {
   montarDesconfortos();
   try {
     await montarExercicios();
+    await montarExercicios('lista-favoritos', 'favoritos');
   } catch (e) {
     document.getElementById('lista-exercicios').textContent = 'Não foi possível carregar a lista agora.';
   }

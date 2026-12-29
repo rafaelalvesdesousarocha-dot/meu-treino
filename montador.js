@@ -49,7 +49,7 @@ function cuidadosCom(perfil, e) {
 function novoItem(perfil, e) {
   const { series, cardio } = volume(perfil);
   return e.g === 'cardio'
-    ? { id: e.id, minutos: cardio }
+    ? { id: e.id, minutos: cardio || 10 }
     : { id: e.id, series, ...prescricao(perfil, e) };
 }
 

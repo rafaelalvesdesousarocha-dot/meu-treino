@@ -241,9 +241,11 @@ function montarSubstituir() {
   const treino = contexto.plano.treinos[aberto.treino];
   const item = treino.itens[aberto.posicao];
 
+  let ia = null;
   const desenhar = (quantas) => {
     const todas = opcoesDeTroca(contexto.perfil, contexto.exercicios, item.id, treino.itens.map((i) => i.id));
-    const partes = [];
+    if (todas.length && !item.minutos) ia ??= sugestoesDaIA(treino, item, todas);
+    const partes = ia ? [ia] : [];
     let anterior = '';
     for (const { e, titulo } of todas.slice(0, quantas)) {
       if (titulo !== anterior) partes.push(criar('h3', titulo));

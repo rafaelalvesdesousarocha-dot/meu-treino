@@ -32,6 +32,8 @@ function metas(perfil) {
 // registros: lista de { id, dia, dados }. diaDeHoje: "2026-12-31".
 function calcularProgresso(registros, perfil, diaDeHoje) {
   const menor = perfil.idade < 18;
+  // Recorde de carga vale XP em qualquer idade, para quem treina há mais de 3 meses.
+  const contaPR = perfil.experiencia !== 'iniciante' || perfil.comecando === false;
   const meta = metas(perfil);
   const dias = new Map();       // dia -> { series, cardio }
   const historico = new Map();  // exercício -> [{ dia, carga, reps }] em ordem de data
@@ -65,7 +67,7 @@ function calcularProgresso(registros, perfil, diaDeHoje) {
   }
 
   const semanas = new Map(); // segunda-feira -> { dias, series, cardio }
-  let xp = menor ? 0 : batidos * 50; // menores não ganham XP por aumentar carga
+  let xp = contaPR ? batidos * 50 : 0;
   let series = 0;
   let cardio = 0;
   for (const [dia, d] of dias) {
@@ -84,7 +86,7 @@ function calcularProgresso(registros, perfil, diaDeHoje) {
   let anterior = null;
   for (const [segunda, s] of [...semanas].sort((a, b) => a[0].localeCompare(b[0]))) {
     if (s.series >= meta.seriesSemana) xp += 100;
-    if (s.cardio >= meta.cardioSemana) xp += 50;
+    if (meta.cardioSemana && s.cardio >= meta.cardioSemana) xp += 50;
     if (s.dias < meta.diasSemana) continue;
     xp += 150;
     completas++;
@@ -105,7 +107,7 @@ function calcularProgresso(registros, perfil, diaDeHoje) {
     { quando: 'Semana', nome: `Treinar ${meta.diasSemana} dia(s)`, valor: semana.dias, alvo: meta.diasSemana, xp: 150 },
     { quando: 'Semana', nome: `Registrar ${meta.seriesSemana} séries`, valor: semana.series, alvo: meta.seriesSemana, xp: 100 },
     { quando: 'Semana', nome: `Fazer ${meta.cardioSemana} min de cardio`, valor: semana.cardio, alvo: meta.cardioSemana, xp: 50 }
-  ];
+  ].filter((m) => m.alvo);
 
   const conquistas = [
     ['Primeiro passo', 'Registrar o primeiro treino', dias.size, 1],
@@ -119,9 +121,11 @@ function calcularProgresso(registros, perfil, diaDeHoje) {
     ['Quinhentas séries', 'Registrar 500 séries', series, 500],
     ['Maratonista', 'Somar 500 minutos de cardio', cardio, 500],
     ['Nível 10', 'Chegar ao nível 10', nivel, 10],
-    ...(menor ? [] : [
+    ...(contaPR ? [
       ['Superação', 'Bater um recorde de carga', batidos, 1],
-      ['Dez recordes', 'Bater 10 recordes de carga', batidos, 10],
+      ['Dez recordes', 'Bater 10 recordes de carga', batidos, 10]
+    ] : []),
+    ...(menor ? [] : [
       ['Dez toneladas', 'Somar 10.000 kg (carga × repetições)', volumeTotal, 10000]
     ])
   ].map(([nome, descricao, valor, alvo]) => ({ nome, descricao, valor: Math.min(valor, alvo), alvo, feita: valor >= alvo }));
@@ -129,7 +133,7 @@ function calcularProgresso(registros, perfil, diaDeHoje) {
   return {
     xp, nivel, xpNoNivel: resto, xpDoNivel: 200 + 50 * (nivel - 1),
     patente: PATENTES.find(([minimo]) => nivel >= minimo)[1],
-    historico, missoes, conquistas, diasTreinados: dias.size
+    historico, missoes, conquistas, contaPR, diasTreinados: dias.size
   };
 }
 
@@ -164,7 +168,9 @@ function cartaoMissoes(p) {
   const lista = criar('ul', '', 'metas');
   lista.append(...p.missoes.map((m) => linhaDeMeta(m.nome,
     `${m.quando} · ${Math.min(m.valor, m.alvo)} de ${m.alvo} · +${m.xp} XP`, m.valor, m.alvo, m.valor >= m.alvo)));
-  cartao.append(criar('h2', 'Missões'), lista);
+  cartao.append(criar('h2', 'Missões'), lista, criar('p', p.contaPR
+    ? 'Bateu um recorde de carga em um exercício? +50 XP, mesmo que a subida seja pequena.'
+    : 'Recordes de carga passam a valer XP depois de 3 meses de treino.', 'suave'));
   return cartao;
 }
 
