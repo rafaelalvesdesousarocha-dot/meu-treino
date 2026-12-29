@@ -355,4 +355,22 @@ button.perigo { color: #e5484d; border-color: #e5484d; }
 button.treino.grupo { margin-top: 8px; }
 .convite-grupo { padding: 10px 0; border-top: 1px solid var(--borda); }
 .codigo { text-align: center; user-select: all; }
-details.cartao summary { cursor: pointer; font-weight: 700; }
+details.cartao summary { cursor: pointer; font-weight: 700; }dialog.chat { width: 100%; max-width: 640px; height: 100%; height: 100dvh; max-height: 100dvh; margin: auto; padding: 0; border: 0; background: var(--fundo); color: var(--texto); }
+dialog.chat[open] { display: flex; flex-direction: column; }
+.chat-topo { display: flex; align-items: center; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; border-bottom: 1px solid var(--borda); }
+.chat-topo strong { overflow-wrap: anywhere; }
+.chat-lista { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+.chat-dia { align-self: center; color: var(--suave); font-size: .8rem; }
+.balao { align-self: flex-start; flex: none; max-width: 82%; background: var(--cartao); border: 1px solid var(--borda); border-radius: 16px; padding: 8px 12px; overflow-wrap: anywhere; }
+.balao.meu { align-self: flex-end; background: var(--destaque-fraco); }
+.balao strong { display: block; font-size: .82rem; color: var(--destaque); }
+.balao span { display: block; white-space: pre-wrap; }
+.balao img { display: block; width: 240px; max-width: 100%; min-height: 80px; border-radius: 10px; margin: 4px 0; }
+.balao small { display: flex; justify-content: flex-end; align-items: center; gap: 10px; color: var(--suave); }
+.balao button.apagar { min-height: 28px; padding: 0 4px; border: 0; background: none; color: var(--suave); font-size: .75rem; text-decoration: underline; }
+dialog.chat .aviso { margin: 0 12px 8px; }
+.chat-previa { display: flex; align-items: center; gap: 12px; padding: 0 12px 8px; }
+.chat-previa img { max-height: 120px; max-width: 60%; border-radius: 12px; }
+.chat-envio { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--borda); }
+.chat-envio input:not([type="checkbox"]) { margin: 0; min-width: 0; }
+.chat-envio button.principal { width: auto; margin: 0; }

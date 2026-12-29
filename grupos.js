@@ -178,6 +178,8 @@ function telaDoGrupo(grupo, eu, amigos) {
     }, 'principal'));
   }
 
+  topo.append(botaoDe('💬 Abrir chat', () => abrirChat(grupo, eu), 'principal'));
+
   const pessoas = cartaoDe(`Pessoas (${dentro.length})`,
     ...dentro.map((p) => linha(p, p.id === grupo.lider ? `Líder · @${p.usuario}` : `@${p.usuario}`)),
     ...convidados.map((p) => linha(p, 'Convite enviado', souLider
