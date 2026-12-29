@@ -1,5 +1,5 @@
 // ---------- Menu e telas ----------
-const TELAS = { inicio: 'Início', progressao: 'Progressão', eu: 'Eu', config: 'Configurações', exercicios: 'Exercícios' };
+const TELAS = { inicio: 'Início', progressao: 'Progressão', eu: 'Eu', treino: 'Treino', config: 'Configurações', exercicios: 'Exercícios' };
 
 function mostrarTela() {
   const pedida = location.hash.slice(1);
@@ -8,7 +8,7 @@ function mostrarTela() {
     document.getElementById('tela-' + nome).hidden = nome !== tela;
   }
   for (const link of document.querySelectorAll('nav a')) {
-    if (link.dataset.tela === tela) link.setAttribute('aria-current', 'page');
+    if (link.dataset.tela === (tela === 'treino' ? 'inicio' : tela)) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   document.getElementById('titulo').textContent = TELAS[tela];

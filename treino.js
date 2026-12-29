@@ -213,38 +213,18 @@ function mostrarPlano(plano, perfil, exercicios) {
   document.getElementById('avisos-treino').replaceChildren(...avisos.map((t) => criar('p', t, 'suave')));
 
   contexto = { plano, perfil, exercicios };
-  const abertos = [...document.querySelectorAll('.treino')].map((c) => c.open);
   document.getElementById('lista-treinos').replaceChildren(...plano.treinos.map((treino, indice) => {
-    const cartao = criar('details', '', 'cartao treino');
-    cartao.open = abertos[indice] ?? false;
-    const cabecalho = criar('summary');
-    cabecalho.append(
+    const cartao = criar('button', '', 'cartao treino');
+    cartao.type = 'button';
+    cartao.addEventListener('click', () => abrirTreino(indice));
+    cartao.append(
       criar('span', treino.letra, 'letra'),
       criar('strong', treino.titulo),
       criar('span', `${treino.itens.length} exercícios`, 'suave'));
-    const lista = criar('ol');
-    lista.append(...treino.itens.map((item, posicao) => {
-      const linha = criar('li');
-      const botao = criar('button', '', 'item');
-      botao.type = 'button';
-      botao.addEventListener('click', () => abrirExercicio(indice, posicao));
-      botao.append(
-        miniatura(porId.get(item.id)),
-        criar('span', porId.get(item.id)?.nome ?? item.id, 'nome'),
-        criar('small', item.minutos
-          ? `${item.minutos} minutos`
-          : `${item.series} séries de ${item.reps} · descanso ${item.descanso} s`, 'suave'));
-      linha.append(botao);
-      return linha;
-    }));
-    cartao.append(cabecalho, lista);
-    if (treino.incompleto) {
-      cartao.append(criar('p', treino.completado
-        ? 'Faltaram opções dos músculos deste dia que respeitem o que você marcou, então ele foi completado com outros. Converse com um professor.'
-        : 'Este treino ficou menor porque faltaram opções que respeitem o que você marcou. Converse com um professor.', 'aviso'));
-    }
     return cartao;
   }));
+  // sessao.js vem depois deste arquivo: espera tudo carregar antes de chamar.
+  queueMicrotask(() => atualizarSessao());
 }
 
 let bibliotecaPronta = null;

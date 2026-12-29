@@ -50,7 +50,7 @@ function conferirBackup(texto) {
   for (const par of backup.dados) {
     if (!Array.isArray(par) || typeof par[0] !== 'string' || !objeto(par[1])) recusar();
     const [chave, valor] = par;
-    if (!/^(eu|plano|registro:[a-z0-9-]+:\d{4}-\d{2}-\d{2}|foto:.+)$/.test(chave)) recusar();
+    if (!/^(eu|plano|sessao:\d{4}-\d{2}-\d{2}:\d|registro:[a-z0-9-]+:\d{4}-\d{2}-\d{2}|foto:.+)$/.test(chave)) recusar();
     if (chave.startsWith('registro:') && valor.series !== undefined
       && !(Array.isArray(valor.series) && valor.series.every(objeto))) recusar();
     mapa.set(chave, valor);

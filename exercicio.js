@@ -2,7 +2,6 @@
 const janela = document.getElementById('exercicio');
 let contexto = null; // { plano, perfil, exercicios } do que está na tela Início
 let aberto = null;   // { treino, posicao } do exercício aberto
-let relogio = null;
 
 const porIdAtual = (id) => contexto.exercicios.find((e) => e.id === id);
 
@@ -20,7 +19,6 @@ async function abrirExercicio(treino, posicao) {
 }
 
 async function desenharExercicio() {
-  pararDescanso();
   const item = contexto.plano.treinos[aberto.treino].itens[aberto.posicao];
   const exercicio = porIdAtual(item.id);
 
@@ -45,7 +43,6 @@ async function desenharExercicio() {
     console.error(e);
     partes.push(criar('p', 'Não consegui abrir seus registros. Feche e abra o app.', 'aviso'));
   }
-  if (!item.minutos) partes.push(montarDescanso(item.descanso));
   partes.push(...montarSubstituir());
   janela.replaceChildren(...partes);
 }
@@ -82,7 +79,7 @@ function linkDeVideo(exercicio) {
   return video;
 }
 
-// ---------- Registro de carga e repetições ----------
+// ---------- Registro: uma série de cada vez ----------
 function campo(rotulo, valor, anterior, inteiro) {
   const caixa = criar('label', rotulo);
   const entrada = document.createElement('input');
@@ -95,80 +92,120 @@ function campo(rotulo, valor, anterior, inteiro) {
   return { caixa, entrada };
 }
 
+function botaoDe(texto, aoClicar, classe) {
+  const b = criar('button', texto, classe);
+  b.type = 'button';
+  b.addEventListener('click', aoClicar);
+  return b;
+}
+
 async function montarRegistro(item) {
   const dia = hoje();
   const registro = await lerRegistro(item.id, dia);
   const anterior = await ultimoRegistro(item.id, dia);
-  const salvo = criar('p', '', 'suave');
-  salvo.setAttribute('role', 'status');
-  const gravar = async (dados) => {
+  const dados = registro ? structuredClone(registro) : {};
+  const area = criar('div', '', 'registro');
+  const aviso = criar('p', '', 'suave');
+  aviso.setAttribute('role', 'status');
+  const gravar = async () => {
     try {
       await salvarRegistro(item.id, dia, dados);
-      // Sem repetições a série não entra na Progressão: avisa na hora.
-      salvo.textContent = dados.series?.some((s) => s.carga && !s.reps)
-        ? `Salvo. Para contar na Progressão, preencha ${item.id === 'prancha' ? 'os segundos' : 'as repetições'}.`
-        : 'Salvo.';
+      return true;
     } catch (e) {
-      salvo.textContent = 'Não foi possível salvar.';
+      aviso.textContent = 'Não foi possível salvar.';
+      return false;
     }
   };
 
+  const fim = () => [criar('p', '✓ Exercício concluído', 'concluido'),
+    botaoDe('Ir para o próximo exercício', seguirParaProximo, 'largo')];
+
+  // Cardio: só os minutos e o botão de finalizar.
   if (item.minutos) {
-    const tempo = campo('Minutos feitos hoje', registro?.minutos, anterior?.dados.minutos, true);
-    tempo.entrada.addEventListener('input', () => gravar({ minutos: tempo.entrada.value.trim() }));
-    return [tempo.caixa, salvo];
+    const tempo = campo('Minutos feitos hoje', dados.minutos, anterior?.dados.minutos ?? item.minutos, true);
+    tempo.entrada.addEventListener('input', () => { dados.minutos = tempo.entrada.value.trim(); gravar(); });
+    const desenhar = () => area.replaceChildren(tempo.caixa, aviso, ...(dados.concluido ? fim() : [
+      botaoDe('Finalizar exercício', async () => {
+        if (!paraNumero(dados.minutos)) { aviso.textContent = 'Escreva quantos minutos você fez.'; return; }
+        dados.concluido = true;
+        if (!await gravar()) return;
+        desenhar();
+        await seguirParaProximo();
+      }, 'principal')]));
+    desenhar();
+    return [area];
   }
 
+  const total = item.series;
   const segundos = item.id === 'prancha';
-  const linhas = [0, 1, 2].map((i) => {
-    const linha = criar('div', '', 'serie');
-    const extra = i + 1 > item.series ? ' (opcional)' : '';
-    const carga = campo('Carga (kg)', registro?.series[i]?.carga, anterior?.dados.series[i]?.carga, false);
-    const reps = campo(segundos ? 'Segundos' : 'Repetições', registro?.series[i]?.reps, anterior?.dados.series[i]?.reps, true);
-    linha.append(criar('strong', `Série ${i + 1}${extra}`), carga.caixa, reps.caixa);
-    return { linha, carga: carga.entrada, reps: reps.entrada };
-  });
-  for (const l of linhas) {
-    l.linha.addEventListener('input', () => gravar({
-      series: linhas.map((s) => ({ carga: s.carga.value.trim(), reps: s.reps.value.trim() }))
-    }));
+  dados.series = Array.from({ length: Math.max(total, dados.series?.length ?? 0) },
+    (_, i) => ({ carga: '', reps: '', ...dados.series?.[i] }));
+  // Registros antigos não guardavam quantas séries foram finalizadas.
+  if (dados.feitas === undefined) {
+    const falta = dados.series.findIndex((s) => !s.reps);
+    dados.feitas = falta < 0 ? dados.series.length : falta;
   }
-  const partes = linhas.map((l) => l.linha);
+  let editando = null;
+  const resumo = (s) => `${s.carga ? `${s.carga} kg × ` : ''}${s.reps || '–'}${segundos ? ' s' : ' reps'}`;
+
+  const cartaoDaSerie = (i) => {
+    const serie = dados.series[i];
+    const cartao = criar('div', '', 'serie atual');
+    const carga = campo('Carga (kg)', serie.carga,
+      anterior?.dados.series?.[i]?.carga ?? dados.series[i - 1]?.carga, false);
+    const reps = campo(segundos ? 'Segundos' : 'Repetições', serie.reps, anterior?.dados.series?.[i]?.reps, true);
+    cartao.addEventListener('input', () => {
+      serie.carga = carga.entrada.value.trim();
+      serie.reps = reps.entrada.value.trim();
+      aviso.textContent = '';
+      gravar();
+    });
+    const corrigindo = editando !== null;
+    const ultima = i === total - 1;
+    const texto = corrigindo ? 'Salvar série' : ultima ? 'Finalizar exercício' : 'Finalizar série';
+    cartao.append(criar('strong', `Série ${i + 1} de ${total}`), carga.caixa, reps.caixa,
+      botaoDe(texto, async () => {
+        if (!paraNumero(serie.reps)) {
+          aviso.textContent = `Preencha ${segundos ? 'os segundos' : 'as repetições'} para finalizar.`;
+          reps.entrada.focus();
+          return;
+        }
+        if (corrigindo) {
+          editando = null;
+          if (await gravar()) desenhar();
+          return;
+        }
+        dados.feitas = i + 1;
+        if (ultima) dados.concluido = true;
+        if (!await gravar()) return;
+        desenhar();
+        if (ultima) { await seguirParaProximo(); return; }
+        await descansar(item.descanso, `Série ${i + 2} de ${total}`);
+        area.querySelector('.atual')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }, 'principal'));
+    return cartao;
+  };
+
+  const desenhar = () => {
+    const atual = editando ?? (dados.concluido ? null : Math.min(dados.feitas, total - 1));
+    const partes = [];
+    for (let i = 0; i < total; i++) {
+      const serie = dados.series[i];
+      if (i === atual) partes.push(cartaoDaSerie(i));
+      else if (i < dados.feitas) {
+        // Tocar numa série pronta permite corrigir o número.
+        partes.push(botaoDe(`✓ Série ${i + 1} · ${resumo(serie)}`, () => { editando = i; desenhar(); }, 'serie-feita'));
+      } else partes.push(criar('p', `Série ${i + 1}`, 'serie-espera'));
+    }
+    area.replaceChildren(...partes, aviso, ...(dados.concluido ? fim() : []));
+  };
+  desenhar();
+
   if (anterior) {
     const [a, m, d] = anterior.dia.split('-');
-    partes.unshift(criar('p', `Os números apagados são da última vez (${d}/${m}/${a}).`, 'suave'));
+    return [criar('p', `Os números apagados são da última vez (${d}/${m}/${a}).`, 'suave'), area];
   }
-  return [...partes, salvo];
-}
-
-// ---------- Cronômetro de descanso (opcional) ----------
-function pararDescanso() {
-  clearInterval(relogio);
-  relogio = null;
-}
-
-function montarDescanso(segundos) {
-  const botao = criar('button', `Iniciar descanso (${segundos} s)`);
-  botao.type = 'button';
-  botao.addEventListener('click', () => {
-    if (relogio) {
-      pararDescanso();
-      botao.textContent = `Iniciar descanso (${segundos} s)`;
-      return;
-    }
-    // Conta pela hora do fim: continua certo mesmo com a tela apagada.
-    const fim = Date.now() + segundos * 1000;
-    const contar = () => {
-      const falta = Math.ceil((fim - Date.now()) / 1000);
-      if (falta > 0) { botao.textContent = `Descansando: ${falta} s (tocar para parar)`; return; }
-      pararDescanso();
-      botao.textContent = 'Descanso acabou! Iniciar de novo';
-      navigator.vibrate?.([300, 150, 300]);
-    };
-    relogio = setInterval(contar, 250);
-    contar();
-  });
-  return botao;
+  return [area];
 }
 
 // ---------- Substituir ----------
@@ -250,7 +287,6 @@ async function trocar(novoId) {
   janela.scrollTop = 0;
 }
 
-janela.addEventListener('close', pararDescanso);
 // Toque fora da janela fecha.
 janela.addEventListener('click', (evento) => {
   if (evento.target === janela && evento.clientY < janela.getBoundingClientRect().top) janela.close();

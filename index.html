@@ -34,6 +34,8 @@
       <div id="avisos-treino"></div>
       <div id="lista-treinos"></div>
     </section>
+    <section id="tela-treino" class="tela" hidden></section>
+
 
     <section id="tela-progressao" class="tela" hidden></section>
 
@@ -102,7 +104,7 @@
       <div class="cartao">
         <h2>Sobre o app</h2>
         <p id="estado-offline">Verificando…</p>
-        <p class="suave">Versão: etapa 12</p>
+        <p class="suave">Versão: etapa 13</p>
         <p class="suave">Ilustrações: <a href="https://repdb.co" target="_blank" rel="noopener">Exercise data by RepDB (repdb.co)</a></p>
       </div>
     </section>
@@ -215,6 +217,8 @@
   </main>
 
   <dialog id="exercicio" aria-label="Exercício"></dialog>
+  <dialog id="descanso" class="cheia" aria-label="Descanso"></dialog>
+  <dialog id="fim-treino" class="cheia" aria-label="Treino finalizado"></dialog>
 
   <dialog id="galeria" class="folha" aria-label="Galeria de progresso"></dialog>
   <dialog id="editor" class="folha" aria-label="Editar treino"></dialog>
@@ -242,6 +246,7 @@
   <script src="treino.js"></script>
   <script src="exercicio.js"></script>
   <script src="progresso.js"></script>
+  <script src="sessao.js"></script>
   <script src="eu.js"></script>
   <script src="biblioteca.js"></script>
   <script src="questionario.js"></script>
