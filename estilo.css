@@ -347,3 +347,12 @@ button:disabled { opacity: .6; }
 .pessoa strong, .pessoa span { display: block; overflow-wrap: anywhere; line-height: 1.3; }
 .pessoa .acoes { display: flex; flex-direction: column; gap: 6px; }
 .pessoa .acoes button { width: auto; margin: 0; }
+.seletor { margin-bottom: 14px; }
+button.voltar-grupo { margin-bottom: 14px; }
+button.perigo { color: #e5484d; border-color: #e5484d; }
+.rosto { position: relative; }
+.rosto.lider::before { content: "👑"; position: absolute; top: -12px; left: 0; right: 0; text-align: center; font-size: 1rem; z-index: 1; }
+button.treino.grupo { margin-top: 8px; }
+.convite-grupo { padding: 10px 0; border-top: 1px solid var(--borda); }
+.codigo { text-align: center; user-select: all; }
+details.cartao summary { cursor: pointer; font-weight: 700; }

@@ -135,7 +135,12 @@ async function desenharAmigos() {
     const [perfil] = await pedir(`/rest/v1/perfis?id=eq.${eu.id}&select=usuario,nome,foto`, { token: eu.token });
     if (perfil) {
       const lista = await pedir('/rest/v1/rpc/minhas_amizades', { metodo: 'POST', corpo: {}, token: eu.token });
-      mostrar(cartaoDoPerfil(perfil), ...cartoesDeAmigos(perfil, lista));
+      // Link de grupo abre direto na parte Grupos.
+      if (localStorage.getItem('conviteGrupo')) parte = 'grupos';
+      const conteudo = parte === 'grupos'
+        ? await cartoesDeGrupos(eu, lista)
+        : [cartaoDoPerfil(perfil), ...cartoesDeAmigos(perfil, lista)];
+      mostrar(seletorDeParte(), ...conteudo);
     }
     else mostrar(formularioDePerfil(null, eu));
   } catch (e) {
@@ -145,6 +150,22 @@ async function desenharAmigos() {
       botaoDe('Tentar de novo', desenharAmigos, 'principal'),
       botaoDe('Sair da conta', () => { conta.sair(); desenharAmigos(); }, 'largo')));
   }
+}
+
+// A aba tem duas partes: Amigos e Grupos.
+let parte = 'amigos';
+function seletorDeParte() {
+  const c = criar('div', '', 'opcoes seletor');
+  [['amigos', 'Amigos'], ['grupos', 'Grupos']].forEach(([chave, texto]) => {
+    const b = botaoDe(texto, () => {
+      parte = chave;
+      history.replaceState(null, '');
+      desenharAmigos();
+    });
+    b.setAttribute('aria-pressed', String(parte === chave));
+    c.append(b);
+  });
+  return c;
 }
 
 function retrato(foto) {
@@ -239,9 +260,12 @@ function formularioDePerfil(perfil, eu) {
 // ---------- Amigos ----------
 // Link de convite: ...?amigo=nome. Fica guardado até a pessoa entrar e confirmar.
 function guardarConvite() {
-  const nome = new URLSearchParams(location.search).get('amigo');
-  if (!nome) return;
-  if (/^[a-z0-9_]{3,20}$/.test(nome)) localStorage.setItem('convite', nome);
+  const parametros = new URLSearchParams(location.search);
+  const nome = parametros.get('amigo');
+  const grupo = parametros.get('grupo');
+  if (!nome && !grupo) return;
+  if (/^[a-z0-9_]{3,20}$/.test(nome ?? '')) localStorage.setItem('convite', nome);
+  if (/^[a-z0-9]{10}$/.test(grupo ?? '')) localStorage.setItem('conviteGrupo', grupo);
   history.replaceState(null, '', location.pathname + '#amigos');
   mostrarTela();
 }
@@ -357,8 +381,8 @@ function cartoesDeAmigos(perfil, lista) {
 }
 
 addEventListener('hashchange', desenharAmigos);
-// quem volta ao app vÃª pedidos novos
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.activeElement?.matches('input')) desenharAmigos(); });
+// quem volta ao app vê pedidos novos
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.activeElement?.matches('input, select')) desenharAmigos(); });
 addEventListener('online', desenharAmigos);
 // eu.js e treino.js (que têm funções usadas aqui) já foram carregados.
 guardarConvite();
