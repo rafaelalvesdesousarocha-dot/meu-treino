@@ -337,3 +337,8 @@ dialog.cheia::backdrop { background: rgb(0 0 0 / .82); }
 .trofeu { font-size: 3.5rem; }
 .cheia .numeros { grid-template-columns: 1fr 1fr; }
 .cheia .numeros div { background: var(--cartao-2); }
+
+/* ---------- Aba Amigos ---------- */
+.foto-amigo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 10px; }
+form.perfil label { text-align: left; }
+button:disabled { opacity: .6; }
