@@ -1,8 +1,8 @@
 // ---------- Progresso do grupo: pessoas lado a lado. Usa as funções dos outros arquivos. ----------
 const CORES = 8; // no gráfico, cada pessoa tem uma cor fixa (--serie-1 a --serie-8)
 
-// Melhor série de cada exercício em cada dia finalizado. Para menores vão só as repetições.
-function marcasDosDias(registros, diasFinalizados, idade, emDuelo = []) {
+// Melhor série de cada exercício em cada dia finalizado, com carga e repetições.
+function marcasDosDias(registros, diasFinalizados, emDuelo = []) {
   const marcas = [];
   for (const { id, dia, dados } of registros) {
     if (!diasFinalizados.has(dia) && !emDuelo.includes(id)) continue;
@@ -13,7 +13,7 @@ function marcasDosDias(registros, diasFinalizados, idade, emDuelo = []) {
     for (const s of dados.series ?? []) {
       const reps = Math.min(Math.round(paraNumero(s.reps)), 1000);
       if (!reps) continue;
-      const carga = idade < 18 ? 0 : Math.round(Math.min(paraNumero(s.carga), 500) * 10) / 10;
+      const carga = Math.round(Math.min(paraNumero(s.carga), 500) * 10) / 10;
       const forca = forcaDaSerie(carga, reps);
       if (forca > forte.forca) forte = { forca, forca_carga: carga, forca_reps: reps };
       maxReps = Math.max(maxReps, reps);
@@ -107,7 +107,7 @@ function montarProgresso(conteudo, grupo, marcas, nomeDe) {
   const lado = criar('div', '', 'lado-a-lado');
   lado.append(...membros.map((m) => resumoDaPessoa(m, nomeDe)));
   conteudo.replaceChildren(cartao, criar('h3', 'Lado a lado (arraste para o lado)'), lado,
-    criar('p', 'Vale o que foi finalizado nos últimos 6 meses.', 'suave'));
+    criar('p', 'Vale o que foi finalizado depois que cada pessoa entrou no grupo (até 6 meses).', 'suave'));
 }
 
 function resumoDaPessoa(pessoa, nomeDe) {

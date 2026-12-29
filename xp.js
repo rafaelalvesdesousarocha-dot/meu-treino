@@ -3,8 +3,7 @@
 // Por série: repetições × (1 + 5% por kg). Cardio: 1 XP por minuto.
 // Só entram os dias com "Finalizar treino". Vai para o servidor apenas o resumo do dia.
 
-function resumoDosDias(registros, diasFinalizados, idade) {
-  const menor = idade < 18; // como na Progressão, menores não ganham XP por aumentar carga
+function resumoDosDias(registros, diasFinalizados) {
   const dias = new Map();
   for (const { id, dia, dados } of registros) {
     if (!diasFinalizados.has(dia)) continue;
@@ -18,7 +17,7 @@ function resumoDosDias(registros, diasFinalizados, idade) {
       d.series += 1;
       d.reps += reps;
       d.quilos += carga * reps;
-      d.xp += reps * (1 + (menor ? 0 : 0.05 * carga));
+      d.xp += reps * (1 + 0.05 * carga);
     }
     const minutos = Math.min(paraNumero(dados.minutos), 300);
     d.minutos += minutos;
@@ -55,10 +54,10 @@ async function enviarTreinos() {
     const emDuelo = exerciciosEmDuelo();
     if (!finalizados.size && !emDuelo.length) return;
     const registros = await lerRegistros();
-    const dias = resumoDosDias(registros, finalizados, perfil.idade)
+    const dias = resumoDosDias(registros, finalizados)
       .map((d) => ({ ...d, quando: horas.get(d.dia) ?? null }));
     if (dias.length) await chamar('enviar_dias', { dias }, eu);
-    const marcas = marcasDosDias(registros, finalizados, perfil.idade, emDuelo).slice(-3000);
+    const marcas = marcasDosDias(registros, finalizados, emDuelo).slice(-3000);
     if (marcas.length) await chamar('enviar_marcas', { marcas }, eu);
   } catch (e) {
     console.error(e); // quem ainda não criou o perfil também cai aqui
