@@ -27,19 +27,22 @@ function abrirChat(grupo, eu) {
   previa.append(imagemPrevia, botaoDe('Tirar foto', tirarFoto));
 
   const formulario = criar('form', '', 'chat-envio');
-  const anexar = botaoDe('📷', () => pedirFoto(null, async (arquivo) => {
+  const usarFoto = async (arquivo) => {
     foto = await fotoParaEnviar(arquivo);
     imagemPrevia.src = foto;
     previa.hidden = false;
-  }));
-  anexar.setAttribute('aria-label', 'Anexar foto');
+  };
+  const camera = botaoDe('📷', () => pedirFoto('environment', usarFoto));
+  camera.setAttribute('aria-label', 'Tirar foto');
+  const galeria = botaoDe('🖼️', () => pedirFoto(null, usarFoto));
+  galeria.setAttribute('aria-label', 'Escolher foto da galeria');
   const entrada = document.createElement('input');
   entrada.placeholder = 'Mensagem';
   entrada.maxLength = 1000;
   entrada.autocomplete = 'off';
   entrada.setAttribute('aria-label', 'Mensagem');
   const enviar = criar('button', 'Enviar', 'principal sem-margem');
-  formulario.append(anexar, entrada, enviar);
+  formulario.append(camera, galeria, entrada, enviar);
 
   // Devolve falso quando não deu certo.
   async function chamarNoChat(funcao, corpo) {

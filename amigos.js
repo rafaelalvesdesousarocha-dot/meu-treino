@@ -195,7 +195,7 @@ function formularioDePerfil(perfil, eu) {
   let foto = perfil?.foto ?? null;
   const c = criar('form', '', 'cartao perfil');
   let imagem = retrato(foto);
-  const escolher = botaoDe('Escolher foto', () => pedirFoto(null, async (arquivo) => {
+  const usarFoto = async (arquivo) => {
     const reduzida = await reduzirFoto(arquivo, 256, true);
     foto = await new Promise((ok, erro) => {
       const leitor = new FileReader();
@@ -206,7 +206,10 @@ function formularioDePerfil(perfil, eu) {
     const nova = retrato(foto);
     imagem.replaceWith(nova);
     imagem = nova;
-  }), 'largo');
+  };
+  const escolher = criar('div', '', 'opcoes');
+  escolher.append(botaoDe('📷 Tirar foto', () => pedirFoto('user', usarFoto)),
+    botaoDe('🖼️ Galeria', () => pedirFoto(null, usarFoto)));
 
   const campoDeTexto = (rotulo, valor, maximo) => {
     const caixa = criar('label', rotulo);
@@ -386,4 +389,4 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !d
 addEventListener('online', desenharAmigos);
 // eu.js e treino.js (que têm funções usadas aqui) já foram carregados.
 guardarConvite();
-concluirLogin().then(desenharAmigos);
+concluirLogin().then(() => { desenharAmigos(); enviarTreinos(); });

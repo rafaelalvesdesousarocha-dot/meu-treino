@@ -101,6 +101,7 @@ async function finalizarTreino(indice) {
   janelaFim.showModal();
   desenharTreino();
   marcarCartoes();
+  enviarTreinos(); // XP dos grupos
 }
 
 // Mostra nos cartões do Início o que já foi feito hoje.

@@ -54,7 +54,10 @@ async function cartoesDeGrupos(eu, amigos) {
   const aberto = history.state?.grupo;
   if (aberto) {
     const grupo = await chamar('ver_grupo', { g: aberto }, eu);
-    if (grupo) return telaDoGrupo(grupo, eu, amigos);
+    if (grupo) {
+      await enviarTreinos();
+      return telaDoGrupo(grupo, eu, amigos, await chamar('ranking_do_grupo', { g: aberto }, eu));
+    }
     history.replaceState(null, '');
   }
   return listaDeGrupos(await chamar('meus_grupos', {}, eu));
@@ -154,7 +157,7 @@ function formularioDeCodigo() {
   return cartaoDe('Entrar com código', formulario);
 }
 
-function telaDoGrupo(grupo, eu, amigos) {
+function telaDoGrupo(grupo, eu, amigos, ranking) {
   const souLider = grupo.lider === eu.id;
   const dentro = grupo.membros.filter((m) => m.aceito);
   const convidados = grupo.membros.filter((m) => !m.aceito);
@@ -180,8 +183,23 @@ function telaDoGrupo(grupo, eu, amigos) {
 
   topo.append(botaoDe('💬 Abrir chat', () => abrirChat(grupo, eu), 'principal'));
 
-  const pessoas = cartaoDe(`Pessoas (${dentro.length})`,
-    ...dentro.map((p) => linha(p, p.id === grupo.lider ? `Líder · @${p.usuario}` : `@${p.usuario}`)),
+  // Ranking: maior XP primeiro (empate: mais dias). O servidor já manda nessa ordem.
+  const maisDias = Math.max(0, ...ranking.map((r) => r.dias));
+  const colocados = ranking.map((r, i) => {
+    const p = dentro.find((m) => m.id === r.id);
+    if (!p) return null;
+    const { nivel, noNivel, doNivel } = nivelDoGrupo(r.xp);
+    const l = linha(p, `Nível ${nivel} · ${r.xp.toLocaleString('pt-BR')} XP · ${r.dias} ${r.dias === 1 ? 'dia' : 'dias'}`);
+    const quem = l.children[1];
+    const medalha = r.xp ? ['🥇 ', '🥈 ', '🥉 '][i] ?? `${i + 1}º ` : '';
+    quem.firstChild.textContent = medalha + p.nome + (p.id === eu.id ? ' (você)' : '');
+    quem.append(barra(noNivel, doNivel, `XP do nível de ${p.nome}`));
+    if (maisDias && r.dias === maisDias) quem.append(criar('small', '🔥 Mais constante', 'patente'));
+    return l;
+  }).filter(Boolean);
+  const pessoas = cartaoDe(`Ranking (${dentro.length})`,
+    criar('p', grupo.comecou_em ? 'Conta os treinos do desafio.' : 'Conta os treinos desde que cada pessoa entrou.', 'suave'),
+    ...colocados,
     ...convidados.map((p) => linha(p, 'Convite enviado', souLider
       ? botaoDe('Cancelar', () => mudarGrupo((a) => chamar('remover_membro', { g: grupo.id, outro: p.id }, a)))
       : null)));

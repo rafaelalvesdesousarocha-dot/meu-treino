@@ -371,6 +371,9 @@ dialog.chat[open] { display: flex; flex-direction: column; }
 dialog.chat .aviso { margin: 0 12px 8px; }
 .chat-previa { display: flex; align-items: center; gap: 12px; padding: 0 12px 8px; }
 .chat-previa img { max-height: 120px; max-width: 60%; border-radius: 12px; }
-.chat-envio { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--borda); }
+.chat-envio { display: grid; grid-template-columns: auto auto 1fr auto; gap: 6px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--borda); }
 .chat-envio input:not([type="checkbox"]) { margin: 0; min-width: 0; }
 .chat-envio button.principal { width: auto; margin: 0; }
+.chat-envio button:not(.principal) { padding: 0 12px; }
+.pessoa progress { width: 100%; margin-top: 4px; }
+.pessoa small { display: block; }
