@@ -238,3 +238,47 @@ async function compartilharMeuProgresso() {
     alert('Não consegui montar a imagem.');
   }
 }
+
+// ---------- Foto do treino (para mostrar ao personal) ----------
+// Não usa IA nem internet: desenha os treinos guardados no celular.
+function desenharTreino(plano, perfil, objetivo, nomeDe) {
+  const altura = 240 + plano.treinos.reduce((t, d) => t + 150 + d.itens.length * 100, 0) + 60;
+  const { tela, c } = novaTela(altura);
+  escrever(c, `Treino de ${perfil.nome}`, 540, 100, { tamanho: 60, peso: 800, alinhar: 'center' });
+  escrever(c, `${objetivo} · ${perfil.dias} ${perfil.dias === 1 ? 'dia' : 'dias'} por semana · divisão ${plano.treinos.map((t) => t.letra).join('')}`,
+    540, 165, { tamanho: 32, cor: COR.suave, alinhar: 'center', maximo: 1000 });
+
+  let y = 220;
+  for (const treino of plano.treinos) {
+    const alto = 120 + treino.itens.length * 100;
+    caixa(c, 40, y, 1000, alto);
+    caixa(c, 70, y + 28, 72, 72, degrade(c, 70, y + 28, 72, 72), 18);
+    escrever(c, treino.letra, 106, y + 79, { tamanho: 44, peso: 800, alinhar: 'center' });
+    const titulo = treino.titulo.charAt(0).toUpperCase() + treino.titulo.slice(1);
+    escrever(c, titulo, 170, y + 77, { tamanho: 38, peso: 800, maximo: 840 });
+    treino.itens.forEach((item, i) => {
+      const linha = y + 155 + i * 100;
+      const detalhe = item.minutos ? `${item.minutos} minutos`
+        : `${item.series} séries de ${item.reps} · descanso ${item.descanso} s`;
+      escrever(c, `${i + 1}. ${nomeDe(item.id)}`, 75, linha, { tamanho: 36, peso: 700, maximo: 930 });
+      escrever(c, detalhe, 120, linha + 40, { tamanho: 28, cor: COR.suave, maximo: 885 });
+    });
+    y += alto + 30;
+  }
+  escrever(c, 'Meu Treino', 540, altura - 25, { tamanho: 28, cor: COR.suave, alinhar: 'center' });
+  return tela;
+}
+
+async function exportarTreino() {
+  try {
+    const [plano, exercicios] = await Promise.all([lerPlano(), carregarBiblioteca()]);
+    if (!plano || !perfilAtual) return alert('Responda o questionário primeiro para montar seu treino.');
+    const nomes = new Map(exercicios.map((e) => [e.id, e.nome]));
+    const objetivo = document.querySelector(`[name="objetivo"] option[value="${perfilAtual.objetivo}"]`).textContent;
+    await mostrarImagem(desenharTreino(plano, perfilAtual, objetivo, (id) => nomes.get(id) ?? id), 'meu-treino.png');
+  } catch (e) {
+    console.error(e);
+    alert('Não consegui montar a imagem.');
+  }
+}
+document.getElementById('botao-exportar-treino').addEventListener('click', exportarTreino);
