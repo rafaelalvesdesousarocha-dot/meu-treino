@@ -174,3 +174,22 @@ function sugestoesDaIA(treino, item, opcoes) {
 }
 
 document.getElementById('botao-ia').addEventListener('click', () => montarComIA(false));
+
+// ---------- Quanto ainda resta hoje (aparece nas Configurações) ----------
+async function mostrarLimiteIA() {
+  if (location.hash !== '#config') return;
+  const texto = document.getElementById('limite-ia');
+  if (!conta.ler()) { texto.textContent = 'Entre com o Google na aba Amigos para usar a IA.'; return; }
+  texto.textContent = 'Verificando…';
+  try {
+    const eu = await acesso();
+    const resta = await pedir('/rest/v1/rpc/restante_ia', { metodo: 'POST', corpo: {}, token: eu.token });
+    const usos = (n) => `${n} ${n === 1 ? 'uso' : 'usos'}`;
+    texto.textContent = `Hoje você ainda tem ${usos(resta.meus)} de 10. Para todo mundo junto restam ${resta.todos} de 40.`;
+  } catch (e) {
+    console.error(e);
+    texto.textContent = 'Não consegui ver o limite agora. Confira a internet.';
+  }
+}
+addEventListener('hashchange', mostrarLimiteIA);
+mostrarLimiteIA();
