@@ -300,7 +300,7 @@ async function atualizarProgresso() {
     const p = calcularProgresso(await lerRegistros(), perfilAtual, hoje());
     document.getElementById('resumo-inicio').replaceChildren(...cartaoInicio(p));
     document.getElementById('tela-progressao').replaceChildren(
-      cartaoNivel(p), cartaoMissoes(p), ...cartaoCargas(p, (id) => nomes.get(id) ?? id), cartaoConquistas(p));
+      cartaoNivel(p), botaoDe('📤 Compartilhar meu progresso', compartilharMeuProgresso, 'largo compartilhar'), cartaoMissoes(p), ...cartaoCargas(p, (id) => nomes.get(id) ?? id), cartaoConquistas(p));
   } catch (e) {
     console.error(e);
     document.getElementById('tela-progressao').replaceChildren(

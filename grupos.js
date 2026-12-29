@@ -2,12 +2,17 @@
 const DESAFIOS = [[0, 'Nenhum'], [10, '10 dias'], [30, '30 dias'], [60, '60 dias']];
 let avisoDeGrupos = '';
 
+// Em que dia do desafio estamos (1 é o primeiro).
+function diaDoDesafio(g) {
+  const [ano, mes, dia] = g.comecou_em.split('-').map(Number);
+  const hoje = new Date();
+  return Math.round((new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()) - new Date(ano, mes - 1, dia)) / 86400000) + 1;
+}
+
 function situacaoDoDesafio(g) {
   if (!g.desafio_dias) return 'Sem desafio';
   if (!g.comecou_em) return `Desafio de ${g.desafio_dias} dias · ainda não começou`;
-  const [ano, mes, dia] = g.comecou_em.split('-').map(Number);
-  const hoje = new Date();
-  const passados = Math.round((new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()) - new Date(ano, mes - 1, dia)) / 86400000) + 1;
+  const passados = diaDoDesafio(g);
   if (passados > g.desafio_dias) return `Desafio de ${g.desafio_dias} dias encerrado`;
   return `Desafio: dia ${Math.max(passados, 1)} de ${g.desafio_dias}`;
 }
@@ -219,6 +224,12 @@ function telaDoGrupo(grupo, eu, amigos, ranking) {
     if (maisDias && r.dias === maisDias) quem.append(criar('small', '🔥 Mais constante', 'patente'));
     return l;
   }).filter(Boolean);
+  if (grupo.comecou_em) {
+    const encerrado = diaDoDesafio(grupo) > grupo.desafio_dias;
+    topo.append(botaoDe(encerrado ? '🏆 Ver resultado do desafio' : '🏆 Ver pódio parcial',
+      () => abrirPodio(grupo, ranking, encerrado), encerrado ? 'principal' : 'largo'));
+  }
+
   const pessoas = cartaoDe(`Ranking (${dentro.length})`,
     criar('p', grupo.comecou_em ? 'Conta os treinos finalizados no desafio, depois de cada um entrar.' : 'Conta os treinos finalizados depois que cada pessoa entrou.', 'suave'),
     ...colocados,

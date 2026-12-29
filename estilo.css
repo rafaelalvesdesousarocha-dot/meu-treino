@@ -393,3 +393,6 @@ button.treino.grupo .foto-amigo { grid-row: 1 / 3; width: 56px; height: 56px; ma
 .marca-item { display: flex; justify-content: space-between; gap: 10px; text-align: left; font-size: .9rem; }
 .marca-item strong { white-space: nowrap; }
 .progresso .leitura { font-size: .9rem; }
+button.compartilhar { margin: 0 0 14px; }
+.imagem-pronta img { display: block; width: 100%; height: auto; border-radius: 16px; }
+.imagem-botoes { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--borda); }
