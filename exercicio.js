@@ -137,7 +137,7 @@ async function montarRegistro(item) {
   }
 
   const total = item.series;
-  const segundos = item.id === 'prancha';
+  const segundos = EM_SEGUNDOS.includes(item.id);
   dados.series = Array.from({ length: Math.max(total, dados.series?.length ?? 0) },
     (_, i) => ({ carga: '', reps: '', ...dados.series?.[i] }));
   // Registros antigos não guardavam quantas séries foram finalizadas.

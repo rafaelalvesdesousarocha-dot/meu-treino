@@ -11,7 +11,7 @@ function resumoDosDias(registros, diasFinalizados, idade) {
     const d = dias.get(dia) ?? { dia, xp: 0, series: 0, reps: 0, quilos: 0, minutos: 0 };
     for (const s of (dados.series ?? []).slice(0, 10)) {
       let reps = paraNumero(s.reps);
-      if (id === 'prancha') reps /= 3; // anotada em segundos
+      if (EM_SEGUNDOS.includes(id)) reps /= 3; // anotada em segundos
       reps = Math.min(reps, 100);
       if (!reps) continue;
       const carga = Math.min(paraNumero(s.carga), 500);

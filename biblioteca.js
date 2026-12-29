@@ -51,9 +51,16 @@ function abrirFicha(id, exercicios) {
   ];
   for (const [nome, valor] of linhas) dados.append(criar('dt', nome), criar('dd', valor));
 
-  const partes = [topo, montarImagem(e), linkDeVideo(e), dados];
+  const partes = [topo, montarImagem(e), linkDeVideo(e)];
+  if (contexto) {
+    partes.push(botaoDe('Colocar no meu treino (substituir)', () => {
+      fichaExercicio.close();
+      comecarTroca(e);
+    }, 'principal'));
+  }
+  partes.push(dados);
   if (e.tecnico || TECNICOS.includes(e.id)) partes.push(criar('p', 'Movimento técnico: peça orientação a um professor.', 'aviso'));
-  if (e.soBanco) partes.push(criar('p', 'Fica só no banco: não entra nos treinos nem na troca.', 'suave'));
+  if (e.soBanco) partes.push(criar('p', 'Não entra nos treinos automáticos. Você pode colocar no seu treino pelo botão acima.', 'suave'));
   if (e.nota) partes.push(criar('p', e.nota, 'suave'));
 
   const similares = exercicios.filter((x) => e.similares.includes(x.id));

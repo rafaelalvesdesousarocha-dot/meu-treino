@@ -51,6 +51,10 @@ const TECNICOS = ['agachamento-livre', 'hack-livre', 'supino-barra', 'stiff-barr
 // Quem não é iniciante começa o treino por estes, quando o grupo aparece.
 const PRIMEIRO_PARA_EXPERIENTES = ['supino-barra', 'agachamento-livre', 'stiff-barra'];
 
+// Exercícios parados ou carregando peso: anotados em segundos, não em repetições.
+const EM_SEGUNDOS = ['prancha', 'prancha-lateral', 'prancha-anilha', 'canoa', 'agachamento-parede',
+  'suspensao-barra', 'caminhada-fazendeiro'];
+
 function prescricao(perfil, exercicio) {
   const tabela = {
     massa: { reps: '8 a 12', descanso: 90 },
@@ -60,7 +64,7 @@ function prescricao(perfil, exercicio) {
     emagrecer: { reps: '12 a 15', descanso: 45 },
     saude: { reps: '10 a 15', descanso: 60 }
   };
-  if (exercicio.id === 'prancha') return { reps: '20 a 40 segundos', descanso: 60 };
+  if (EM_SEGUNDOS.includes(exercicio.id)) return { reps: '20 a 40 segundos', descanso: 60 };
   return tabela[perfil.objetivo];
 }
 
@@ -203,11 +207,12 @@ function mostrarPlano(plano, perfil, exercicios) {
   const porId = new Map(exercicios.map((e) => [e.id, e]));
   const total = plano.treinos.length;
 
+  const ordem = plano.treinos.map((t) => t.letra).join(', ');
   const avisos = [perfil.dias < total
-    ? `Você treina ${perfil.dias} dia(s) por semana: siga a ordem ${[...'ABCDE'].slice(0, total).join(', ')} continuando de onde parou.`
-    : `Siga a ordem ${[...'ABCDE'].slice(0, total).join(', ')} e depois recomece.`];
+    ? `Você treina ${perfil.dias} dia(s) por semana: siga a ordem ${ordem} continuando de onde parou.`
+    : `Siga a ordem ${ordem} e depois recomece.`];
   if (perfil.idade < 18) avisos.push('Treine com o acompanhamento de um professor e não use cargas máximas.');
-  if (perfil.desconfortos.length || perfil.evitar.length || perfil.detalhes) {
+  if (!plano.personalizado && (perfil.desconfortos.length || perfil.evitar.length || perfil.detalhes)) {
     avisos.push('Os treinos evitam o que você marcou. Dor que persiste precisa ser avaliada por um profissional de saúde.');
   }
   document.getElementById('avisos-treino').replaceChildren(...avisos.map((t) => criar('p', t, 'suave')));

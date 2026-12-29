@@ -30,6 +30,7 @@
         <div id="resumo-inicio"></div>
       </div>
       <div id="lembrete-foto"></div>
+      <div id="modo-troca" hidden></div>
       <h2>Seus treinos</h2>
       <div id="avisos-treino"></div>
       <div id="lista-treinos"></div>
@@ -91,6 +92,11 @@
         <a class="botao-grande" href="#exercicios">Ver todos os exercícios</a>
       </div>
       <div class="cartao">
+        <h2>Treino personalizado</h2>
+        <p>Escolha a divisão e os exercícios de cada dia.</p>
+        <button type="button" id="botao-montar" class="principal">Montar treino personalizado</button>
+      </div>
+      <div class="cartao">
         <h2>Tema</h2>
         <div class="opcoes" role="group" aria-label="Tema">
           <button type="button" data-tema="claro">Claro</button>
@@ -105,7 +111,7 @@
       <div class="cartao">
         <h2>Sobre o app</h2>
         <p id="estado-offline">Verificando…</p>
-        <p class="suave">Versão: etapa 22</p>
+        <p class="suave">Versão: etapa 23</p>
         <p class="suave"><a href="privacidade.html">Política de privacidade</a></p>
         <p class="suave">Ilustrações: <a href="https://repdb.co" target="_blank" rel="noopener">Exercise data by RepDB (repdb.co)</a></p>
       </div>
@@ -224,6 +230,7 @@
 
   <dialog id="galeria" class="folha" aria-label="Galeria de progresso"></dialog>
   <dialog id="editor" class="folha" aria-label="Editar treino"></dialog>
+  <dialog id="montador" class="folha" aria-label="Montar treino"></dialog>
   <dialog id="detalhe" class="folha" aria-label="Ficha do exercício"></dialog>
 
   <nav aria-label="Menu principal">
@@ -264,5 +271,6 @@
   <script src="biblioteca.js"></script>
   <script src="questionario.js"></script>
   <script src="backup.js"></script>
+  <script src="montador.js"></script>
 </body>
 </html>

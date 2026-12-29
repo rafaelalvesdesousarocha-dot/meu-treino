@@ -18,7 +18,7 @@ function marcasDosDias(registros, diasFinalizados, idade) {
   return marcas;
 }
 
-const textoMarca = (m, id) => m.carga ? `${textoNumero(m.carga)} kg × ${m.reps}` : `${m.reps} ${id === 'prancha' ? 's' : 'reps'}`;
+const textoMarca = (m, id) => m.carga ? `${textoNumero(m.carga)} kg × ${m.reps}` : `${m.reps} ${EM_SEGUNDOS.includes(id) ? 's' : 'reps'}`;
 
 // Junta as linhas do servidor: pessoa -> exercício -> marcas em ordem de data.
 function organizarMarcas(linhas) {
@@ -130,7 +130,7 @@ function resumoDaPessoa(pessoa, nomeDe) {
 function desenharComparacao(area, id, pessoas, escondidos, redesenhar) {
   const fazem = pessoas.filter((p) => p.marcas.has(id));
   const porCarga = fazem.some((p) => p.marcas.get(id).some((m) => m.carga));
-  const unidade = porCarga ? 'kg' : id === 'prancha' ? 's' : 'reps';
+  const unidade = porCarga ? 'kg' : EM_SEGUNDOS.includes(id) ? 's' : 'reps';
   const valor = (m) => (porCarga ? m.carga : m.reps);
 
   // Legenda: toque para esconder ou mostrar a linha de alguém.

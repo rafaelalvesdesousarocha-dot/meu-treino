@@ -124,7 +124,7 @@ formulario.addEventListener('submit', async (evento) => {
     [...p.desconfortos].sort(), [...p.evitar].sort(), p.idade < 18]);
   const refazer = !perfilAtual || afeta(perfil) !== afeta(perfilAtual);
   if (perfilAtual && refazer
-    && !confirm('Essa mudança monta seus treinos de novo e desfaz trocas e edições. Continuar?')) return;
+    && !confirm('Essa mudança monta seus treinos de novo e desfaz trocas, edições e o treino personalizado. Continuar?')) return;
   try {
     await salvarPerfil(perfil);
   } catch (e) {

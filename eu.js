@@ -323,7 +323,7 @@ document.getElementById('botao-editar-treino').addEventListener('click', () => {
 
 // ---------- Refazer ficha ----------
 document.getElementById('botao-refazer-ficha').addEventListener('click', async () => {
-  if (!confirm('Montar os treinos de novo a partir das suas respostas? Suas trocas e edições serão desfeitas. As cargas anotadas continuam guardadas.')) return;
+  if (!confirm('Montar os treinos de novo a partir das suas respostas? Suas trocas, edições e o treino personalizado serão desfeitos. As cargas anotadas continuam guardadas.')) return;
   await atualizarTreinos(perfilAtual, true);
   location.hash = 'inicio';
 });

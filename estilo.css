@@ -228,6 +228,25 @@ dialog#exercicio > button, .botao { display: flex; width: 100%; margin: 0 0 12px
 .substitutos .ver-todas { color: var(--destaque); }
 .substitutos p { margin: 0; }
 
+/* ---------- Montar treino e substituir pelo banco ---------- */
+dialog#montador[open] { min-height: 92dvh; align-content: start; }
+#montador > button { width: 100%; margin: 0 0 10px; }
+#montador input, #montador select { margin: 0 0 10px; }
+#montador .divisao { display: grid; grid-template-columns: 1fr auto; text-align: left; gap: 2px 10px; }
+#montador .divisao strong { color: var(--destaque); }
+#montador .divisao span { grid-row: 2; grid-column: 1 / -1; }
+.abas-dias { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.abas-dias button { flex: 1; min-width: 68px; }
+.abas-dias button[aria-pressed="true"] { background: var(--grad); color: #fff; }
+.escolha-itens { list-style: none; margin: 0; padding: 0; }
+.escolha-itens .item[aria-pressed="true"] { background: var(--destaque-fraco); outline: 2px solid var(--destaque); }
+.escolha-itens .item[aria-pressed="true"] .nome::before { content: "✓ "; color: var(--destaque); }
+#montador > .pronto { position: sticky; bottom: 0; }
+#tela-inicio.trocando > :not(#modo-troca) { display: none; }
+.faixa-troca { border: 2px dashed var(--destaque); background: var(--destaque-fraco); }
+.dia-troca summary { font-weight: 750; cursor: pointer; }
+.dia-troca ol { margin-top: 10px; }
+
 /* ---------- Progressão ---------- */
 progress { appearance: none; width: 100%; height: 10px; margin: 8px 0; border: 0; border-radius: 5px; overflow: hidden; background: var(--cartao-2); position: relative; z-index: 1; }
 progress::-webkit-progress-bar { background: var(--cartao-2); }
