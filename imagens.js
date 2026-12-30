@@ -241,7 +241,7 @@ async function compartilharMeuProgresso() {
 
 // ---------- Foto do treino (para mostrar ao personal) ----------
 // Não usa IA nem internet: desenha os treinos guardados no celular.
-function desenharTreino(plano, perfil, objetivo, nomeDe) {
+function desenharFotoDoTreino(plano, perfil, objetivo, nomeDe) {
   const altura = 240 + plano.treinos.reduce((t, d) => t + 150 + d.itens.length * 100, 0) + 60;
   const { tela, c } = novaTela(altura);
   escrever(c, `Treino de ${perfil.nome}`, 540, 100, { tamanho: 60, peso: 800, alinhar: 'center' });
@@ -275,7 +275,7 @@ async function exportarTreino() {
     if (!plano || !perfilAtual) return alert('Responda o questionário primeiro para montar seu treino.');
     const nomes = new Map(exercicios.map((e) => [e.id, e.nome]));
     const objetivo = document.querySelector(`[name="objetivo"] option[value="${perfilAtual.objetivo}"]`).textContent;
-    await mostrarImagem(desenharTreino(plano, perfilAtual, objetivo, (id) => nomes.get(id) ?? id), 'meu-treino.png');
+    await mostrarImagem(desenharFotoDoTreino(plano, perfilAtual, objetivo, (id) => nomes.get(id) ?? id), 'meu-treino.png');
   } catch (e) {
     console.error(e);
     alert('Não consegui montar a imagem.');
